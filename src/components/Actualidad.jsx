@@ -6,6 +6,8 @@ export default function Actualidad() {
   const { noticias } = useNoticias()
   const published = noticias.filter(n => n.status === 'published').slice(0, 5)
 
+  if (published.length === 0) return null
+
   return (
     <section id="actualidad" className="section section-light" data-header-theme="light">
       <div className="container">

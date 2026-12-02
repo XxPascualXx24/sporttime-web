@@ -1,30 +1,34 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-
-// Credenciales de acceso — cámbialas cuando quieras
-const ADMIN_USER = 'admin'
-const ADMIN_PASS = 'sportime2026'
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { auth } from '../firebase'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [logged, setLogged] = useState(() => localStorage.getItem('admin_session') === 'true')
+  const [logged, setLogged]   = useState(false)
+  const [loading, setLoading] = useState(true)
 
-  const login = (user, pass) => {
-    if (user === ADMIN_USER && pass === ADMIN_PASS) {
-      localStorage.setItem('admin_session', 'true')
-      setLogged(true)
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, user => {
+      setLogged(!!user)
+      setLoading(false)
+    })
+    return unsub
+  }, [])
+
+  const login = async (email, pass) => {
+    try {
+      await signInWithEmailAndPassword(auth, email, pass)
       return true
+    } catch {
+      return false
     }
-    return false
   }
 
-  const logout = () => {
-    localStorage.removeItem('admin_session')
-    setLogged(false)
-  }
+  const logout = () => signOut(auth)
 
   return (
-    <AuthContext.Provider value={{ logged, login, logout }}>
+    <AuthContext.Provider value={{ logged, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

@@ -9,22 +9,32 @@ const leftLinks = [
 ]
 
 const rightLinks = [
-  { label: 'Equipos',    to: '/equipos' },
-  { label: 'Calendario', to: '/calendario' },
+  { label: 'Equipos',         to: '/equipos' },
+  { label: 'Calendario',      to: '/calendario' },
+  { label: 'Patrocinadores',  to: '/patrocinadores' },
 ]
 
 const allLinks = [...leftLinks, ...rightLinks]
 
 export default function Header() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
   const isHome = location.pathname === '/'
   const close = () => setOpen(false)
 
   useEffect(() => { setOpen(false) }, [location.pathname])
 
-  const headerClass = isHome ? styles.headerHome : styles.headerSolid
-  const isOnDarkBg = isHome
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const headerClass = (isHome && !scrolled)
+    ? styles.headerHome
+    : styles.headerScrolled
+  const isOnDarkBg = isHome && !scrolled
 
   const renderLink = (l) => (
     <NavLink

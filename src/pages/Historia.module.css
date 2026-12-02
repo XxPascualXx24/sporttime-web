@@ -269,6 +269,23 @@
   overflow: hidden;
 }
 
+.goleadorasMsg {
+  padding: 40px 24px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.goleadorasSub {
+  padding: 14px 16px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

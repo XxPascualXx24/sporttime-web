@@ -6,15 +6,18 @@ import styles from './AdminLogin.module.css'
 export default function AdminLogin() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [user, setUser] = useState('')
+  const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const ok = login(user, pass)
+    setLoading(true)
+    const ok = await login(email, pass)
+    setLoading(false)
     if (ok) navigate('/admin/dashboard')
-    else setError('Usuario o contraseña incorrectos')
+    else setError('Correo o contraseña incorrectos')
   }
 
   return (
@@ -26,12 +29,12 @@ export default function AdminLogin() {
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <label className={styles.label}>
-            Usuario
+            Correo electrónico
             <input
               className={styles.input}
-              type="text"
-              value={user}
-              onChange={e => { setUser(e.target.value); setError('') }}
+              type="email"
+              value={email}
+              onChange={e => { setEmail(e.target.value); setError('') }}
               autoComplete="username"
               required
             />
@@ -48,7 +51,9 @@ export default function AdminLogin() {
             />
           </label>
           {error && <p className={styles.error}>{error}</p>}
-          <button className={styles.btn} type="submit">Acceder</button>
+          <button className={styles.btn} type="submit" disabled={loading}>
+            {loading ? 'Accediendo…' : 'Acceder'}
+          </button>
         </form>
       </div>
     </div>

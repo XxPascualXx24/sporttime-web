@@ -9,9 +9,9 @@ import styles from './AdminEquipoDetalle.module.css'
 const POSITIONS = ['Portera', 'Defensa', 'Centrocampista', 'Delantera', 'Entrenadora']
 
 const emptyPlayer = {
-  name: '', number: '', position: 'Defensa', photo: null,
-  partidos: 0, goles: 0, asistencias: 0,
-  partidosTemp: 0, golesTemp: 0, asistenciasTemp: 0,
+  name: '', number: '', position: 'Defensa', photo: null, photo2: null,
+  partidos: 0, goles: 0, asistencias: 0, porteriasACero: 0,
+  partidosTemp: 0, golesTemp: 0, asistenciasTemp: 0, porteriasACeroTemp: 0,
   temporada: '2025/2026',
 }
 
@@ -26,6 +26,7 @@ export default function AdminEquipoDetalle() {
   const [editingId, setEditingId] = useState(null)
   const [editFields, setEditFields] = useState(emptyPlayer)
   const [editName, setEditName] = useState('')
+  const [editCod, setEditCod] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [newPlayerId, setNewPlayerId] = useState(() => doc(collection(db, 'jugadoras')).id)
 
@@ -49,9 +50,11 @@ export default function AdminEquipoDetalle() {
       partidos: Number(form.partidos),
       goles: Number(form.goles),
       asistencias: Number(form.asistencias),
+      porteriasACero: Number(form.porteriasACero),
       partidosTemp: Number(form.partidosTemp),
       golesTemp: Number(form.golesTemp),
       asistenciasTemp: Number(form.asistenciasTemp),
+      porteriasACeroTemp: Number(form.porteriasACeroTemp),
     }, newPlayerId)
     setForm(emptyPlayer)
     setShowForm(false)
@@ -64,6 +67,12 @@ export default function AdminEquipoDetalle() {
     setEditName('')
   }
 
+  const startEditCod = () => setEditCod(equipo.codEquipo ?? '')
+  const saveEditCod = () => {
+    updateEquipo(id, { codEquipo: editCod.trim() })
+    setEditCod(null)
+  }
+
   const handleDeletePlayer = (jid, name) => {
     if (window.confirm(`¿Dar de baja a "${name}"?`)) deleteJugadora(id, jid)
   }
@@ -71,9 +80,9 @@ export default function AdminEquipoDetalle() {
   const startEditPlayer = (j) => {
     setEditingId(j.id)
     setEditFields({
-      name: j.name, number: j.number, position: j.position, photo: j.photo ?? null,
-      partidos: j.partidos ?? 0, goles: j.goles ?? 0, asistencias: j.asistencias ?? 0,
-      partidosTemp: j.partidosTemp ?? 0, golesTemp: j.golesTemp ?? 0, asistenciasTemp: j.asistenciasTemp ?? 0,
+      name: j.name, number: j.number, position: j.position, photo: j.photo ?? null, photo2: j.photo2 ?? null,
+      partidos: j.partidos ?? 0, goles: j.goles ?? 0, asistencias: j.asistencias ?? 0, porteriasACero: j.porteriasACero ?? 0,
+      partidosTemp: j.partidosTemp ?? 0, golesTemp: j.golesTemp ?? 0, asistenciasTemp: j.asistenciasTemp ?? 0, porteriasACeroTemp: j.porteriasACeroTemp ?? 0,
       temporada: j.temporada ?? '2025/2026',
     })
   }
@@ -85,9 +94,11 @@ export default function AdminEquipoDetalle() {
       partidos: Number(editFields.partidos),
       goles: Number(editFields.goles),
       asistencias: Number(editFields.asistencias),
+      porteriasACero: Number(editFields.porteriasACero),
       partidosTemp: Number(editFields.partidosTemp),
       golesTemp: Number(editFields.golesTemp),
       asistenciasTemp: Number(editFields.asistenciasTemp),
+      porteriasACeroTemp: Number(editFields.porteriasACeroTemp),
     })
     setEditingId(null)
     setEditFields(emptyPlayer)
@@ -124,6 +135,29 @@ export default function AdminEquipoDetalle() {
             </div>
           )}
           <p className={styles.sub}>{players.length} jugadora{players.length !== 1 ? 's' : ''} en plantilla</p>
+
+          {editCod !== null ? (
+            <div className={styles.nameEdit}>
+              <input
+                className={styles.nameInput}
+                placeholder="Código de equipo FFCV (ej. 900768378)"
+                value={editCod}
+                onChange={e => setEditCod(e.target.value)}
+                autoFocus
+              />
+              <button className={styles.btnSave} onClick={saveEditCod}>Guardar</button>
+              <button className={styles.btnCancel} onClick={() => setEditCod(null)}>Cancelar</button>
+            </div>
+          ) : (
+            <div className={styles.nameRow}>
+              <p className={styles.sub}>
+                Código FFCV: {equipo.codEquipo || <em>sin vincular</em>}
+              </p>
+              <button className={styles.editNameBtn} onClick={startEditCod}>
+                {equipo.codEquipo ? 'Editar código' : 'Vincular con FFCV'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -165,6 +199,7 @@ export default function AdminEquipoDetalle() {
                 <div className={styles.editGrid}>
                   <div className={styles.editPhotoCol}>
                     <ImageUpload label="Foto" value={editFields.photo} onChange={v => setEditField('photo', v)} storagePath={`jugadoras/${id}/${editingId}`} aspect="3/4" />
+                    <ImageUpload label="Foto al pasar el ratón" value={editFields.photo2} onChange={v => setEditField('photo2', v)} storagePath={`jugadoras/${id}/${editingId}_hover`} aspect="3/4" />
                   </div>
                   <div className={styles.editFields}>
                     <div className={styles.editRow}>
@@ -197,13 +232,19 @@ export default function AdminEquipoDetalle() {
                         <div className={styles.statsCol}>
                           <span className={styles.statsColHead}>Totales</span>
                           <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={editFields.partidos} onChange={e => setEditField('partidos', e.target.value)} /></label>
-                          <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={editFields.goles} onChange={e => setEditField('goles', e.target.value)} /></label>
+                          {editFields.position === 'Portera'
+                            ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={editFields.porteriasACero} onChange={e => setEditField('porteriasACero', e.target.value)} /></label>
+                            : <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={editFields.goles} onChange={e => setEditField('goles', e.target.value)} /></label>
+                          }
                           <label className={styles.label}>Asistencias<input className={styles.input} type="number" min="0" value={editFields.asistencias} onChange={e => setEditField('asistencias', e.target.value)} /></label>
                         </div>
                         <div className={styles.statsCol}>
                           <span className={styles.statsColHead}>Esta temporada</span>
                           <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={editFields.partidosTemp} onChange={e => setEditField('partidosTemp', e.target.value)} /></label>
-                          <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={editFields.golesTemp} onChange={e => setEditField('golesTemp', e.target.value)} /></label>
+                          {editFields.position === 'Portera'
+                            ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={editFields.porteriasACeroTemp} onChange={e => setEditField('porteriasACeroTemp', e.target.value)} /></label>
+                            : <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={editFields.golesTemp} onChange={e => setEditField('golesTemp', e.target.value)} /></label>
+                          }
                           <label className={styles.label}>Asistencias<input className={styles.input} type="number" min="0" value={editFields.asistenciasTemp} onChange={e => setEditField('asistenciasTemp', e.target.value)} /></label>
                         </div>
                       </div>
@@ -228,6 +269,7 @@ export default function AdminEquipoDetalle() {
           <div className={styles.addGrid}>
             <div className={styles.addPhotoCol}>
               <ImageUpload label="Foto" value={form.photo} onChange={v => setField('photo', v)} storagePath={`jugadoras/${id}/${newPlayerId}`} aspect="3/4" />
+              <ImageUpload label="Foto al pasar el ratón" value={form.photo2} onChange={v => setField('photo2', v)} storagePath={`jugadoras/${id}/${newPlayerId}_hover`} aspect="3/4" />
             </div>
             <div className={styles.addFields}>
               <div className={styles.addRow}>
@@ -260,13 +302,19 @@ export default function AdminEquipoDetalle() {
                   <div className={styles.statsCol}>
                     <span className={styles.statsColHead}>Totales</span>
                     <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={form.partidos} onChange={e => setField('partidos', e.target.value)} /></label>
-                    <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={form.goles} onChange={e => setField('goles', e.target.value)} /></label>
+                    {form.position === 'Portera'
+                      ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={form.porteriasACero} onChange={e => setField('porteriasACero', e.target.value)} /></label>
+                      : <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={form.goles} onChange={e => setField('goles', e.target.value)} /></label>
+                    }
                     <label className={styles.label}>Asistencias<input className={styles.input} type="number" min="0" value={form.asistencias} onChange={e => setField('asistencias', e.target.value)} /></label>
                   </div>
                   <div className={styles.statsCol}>
                     <span className={styles.statsColHead}>Esta temporada</span>
                     <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={form.partidosTemp} onChange={e => setField('partidosTemp', e.target.value)} /></label>
-                    <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={form.golesTemp} onChange={e => setField('golesTemp', e.target.value)} /></label>
+                    {form.position === 'Portera'
+                      ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={form.porteriasACeroTemp} onChange={e => setField('porteriasACeroTemp', e.target.value)} /></label>
+                      : <label className={styles.label}>Goles<input className={styles.input} type="number" min="0" value={form.golesTemp} onChange={e => setField('golesTemp', e.target.value)} /></label>
+                    }
                     <label className={styles.label}>Asistencias<input className={styles.input} type="number" min="0" value={form.asistenciasTemp} onChange={e => setField('asistenciasTemp', e.target.value)} /></label>
                   </div>
                 </div>

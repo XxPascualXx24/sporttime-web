@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useHistoriaPage } from '../context/HistoriaPageContext'
+import { useTopGoleadoras } from '../hooks/useLiveStats'
 import styles from './Historia.module.css'
 
 /* Datos por defecto — se muestran si Firestore aún no tiene contenido */
@@ -43,13 +44,6 @@ const PALM_DEFAULT = [
   { id: 'p3', temporada: '2023/24', titulo: 'Campeón Torneo Presentación',       equipo: 'Primer Equipo' },
 ]
 
-const GOLEADORAS = [
-  { pos: 1, nombre: 'Sara López',    equipo: 'Infantil A',    goles: 24, temporada: '2024/25' },
-  { pos: 2, nombre: 'Carla Martínez', equipo: 'Alevín A',     goles: 18, temporada: '2024/25' },
-  { pos: 3, nombre: 'Marina Pérez',  equipo: 'Primer Equipo', goles: 15, temporada: '2024/25' },
-  { pos: 4, nombre: 'Lucía García',  equipo: 'Cadete A',      goles: 12, temporada: '2024/25' },
-  { pos: 5, nombre: 'Alba Torres',   equipo: 'Infantil A',    goles: 11, temporada: '2024/25' },
-]
 
 function parseTexto(raw) {
   if (Array.isArray(raw)) return raw
@@ -61,6 +55,7 @@ const CRON_PAGE_SIZE = 4
 
 export default function Historia() {
   const { capitulos, cronologia, palmares } = useHistoriaPage()
+  const { top: goleadoras, temporadas: temporadasGoleadoras, loading: loadingGoleadoras } = useTopGoleadoras(10)
   const [capIdx, setCapIdx]     = useState(0)
   const [tab, setTab]           = useState('cronologia')
   const [cronPage, setCronPage] = useState(0)
@@ -179,22 +174,41 @@ export default function Historia() {
 
           {tab === 'goleadoras' && (
             <div className={styles.goleadoras}>
-              <table className={styles.table}>
-                <thead>
-                  <tr><th>#</th><th>Jugadora</th><th>Equipo</th><th>Goles</th><th>Temporada</th></tr>
-                </thead>
-                <tbody>
-                  {GOLEADORAS.map(g => (
-                    <tr key={g.pos}>
-                      <td className={styles.pos}>{g.pos}</td>
-                      <td className={styles.nombre}>{g.nombre}</td>
-                      <td>{g.equipo}</td>
-                      <td className={styles.goles}>{g.goles}</td>
-                      <td>{g.temporada}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              {loadingGoleadoras && (
+                <p className={styles.goleadorasMsg}>Cargando datos en directo de la FFCV…</p>
+              )}
+              {!loadingGoleadoras && goleadoras.length === 0 && (
+                <p className={styles.goleadorasMsg}>
+                  Aún no hay datos disponibles. Vincula los equipos con su código FFCV desde el panel admin para ver la clasificación de goleadoras.
+                </p>
+              )}
+              {!loadingGoleadoras && goleadoras.length > 0 && (
+                <>
+                  {temporadasGoleadoras.length > 0 && (
+                    <p className={styles.goleadorasSub}>
+                      Goles totales · temporadas{' '}
+                      {temporadasGoleadoras.length > 1
+                        ? `${temporadasGoleadoras[temporadasGoleadoras.length - 1]} – ${temporadasGoleadoras[0]}`
+                        : temporadasGoleadoras[0]}
+                    </p>
+                  )}
+                  <table className={styles.table}>
+                    <thead>
+                      <tr><th>#</th><th>Jugadora</th><th>Equipo</th><th>Goles</th></tr>
+                    </thead>
+                    <tbody>
+                      {goleadoras.map((g, i) => (
+                        <tr key={g.nombre}>
+                          <td className={styles.pos}>{i + 1}</td>
+                          <td className={styles.nombre}>{g.nombre}</td>
+                          <td>{g.equipo ?? '—'}</td>
+                          <td className={styles.goles}>{g.goles}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
             </div>
           )}
         </div>

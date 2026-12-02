@@ -243,7 +243,7 @@
   align-items: start;
 }
 
-.editPhotoCol { width: 100%; }
+.editPhotoCol { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 
 .editFields {
   display: flex;
@@ -335,7 +335,7 @@
   align-items: start;
 }
 
-.addPhotoCol { width: 100%; }
+.addPhotoCol { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 
 .addFields {
   display: flex;

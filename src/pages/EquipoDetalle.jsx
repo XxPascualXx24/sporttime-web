@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { useEquipos } from '../context/EquiposContext'
+import { useLiveStats, matchLiveStats } from '../hooks/useLiveStats'
 import styles from './EquipoDetalle.module.css'
 
 const sublinks = [
@@ -24,6 +25,7 @@ export default function EquipoDetalle() {
 
   const equipo  = equipos.find(e => e.id === id)
   const players = jugadoras[id] ?? []
+  const { jugadoras: liveJugadoras } = useLiveStats(equipo?.codEquipo)
 
   if (!equipo) {
     return (
@@ -48,12 +50,19 @@ export default function EquipoDetalle() {
   if (others.length > 0) groups.push({ pos: 'Cuerpo técnico', players: others })
 
   const renderCard = (p) => {
-    const isPortera    = p.position?.toLowerCase().includes('portera')
+    const isPortera     = p.position?.toLowerCase().includes('portera')
     const isEntrenadora = p.position === 'Entrenadora'
+    const live = matchLiveStats(p.name, liveJugadoras)
+    const partidos       = live?.partidos       ?? p.partidosTemp       ?? p.partidos       ?? 0
+    const goles          = live?.goles          ?? p.golesTemp          ?? p.goles          ?? 0
+    const porteriasACero = live?.porteriasACero ?? p.porteriasACeroTemp ?? p.porteriasACero ?? 0
     return p.photo ? (
       <div key={p.id} className={`${styles.card} ${styles.cardWithPhoto}`}>
         <div className={styles.photoArea}>
           <img src={p.photo} className={styles.playerPhoto} alt={p.name} />
+          {p.photo2 && (
+            <img src={p.photo2} className={`${styles.playerPhoto} ${styles.playerPhotoHover}`} alt="" aria-hidden="true" />
+          )}
         </div>
         <div className={styles.photoGradient} />
         {p.number && !isEntrenadora && <span className={styles.dorsalOverlay}>{p.number}</span>}
@@ -65,11 +74,11 @@ export default function EquipoDetalle() {
           <div className={styles.statsPanel}>
             <div className={styles.statCol}>
               <span className={styles.statLabel}>Partidos</span>
-              <span className={styles.statBig}>{p.partidos ?? 0}</span>
+              <span className={styles.statBig}>{partidos}</span>
             </div>
             <div className={styles.statCol}>
               <span className={styles.statLabel}>{isPortera ? 'Portería a cero' : 'Goles'}</span>
-              <span className={styles.statBig}>{isPortera ? (p.porteriasACero ?? 0) : (p.goles ?? 0)}</span>
+              <span className={styles.statBig}>{isPortera ? porteriasACero : goles}</span>
             </div>
           </div>
         )}

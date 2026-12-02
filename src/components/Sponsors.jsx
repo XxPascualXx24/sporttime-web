@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { usePatrocinadores } from '../context/PatrocinadoresContext'
 import styles from './Sponsors.module.css'
 
@@ -43,7 +44,7 @@ export default function Sponsors() {
       </div>
 
       <div className={styles.foot}>
-        <a href="mailto:sporttimefemeni@gmail.com" className={styles.link}>¿Quieres patrocinarnos? →</a>
+        <Link to="/patrocinadores" className={styles.link}>Ver todos los patrocinadores →</Link>
       </div>
     </section>
   )

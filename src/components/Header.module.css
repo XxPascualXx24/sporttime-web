@@ -6,15 +6,16 @@
   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.headerHome  { background: var(--pink); border-bottom: none; box-shadow: none; }
-.headerLight { background: rgba(255,255,255,0.97); border-bottom: 1px solid var(--border); box-shadow: 0 1px 16px rgba(0,0,0,0.07); backdrop-filter: blur(8px); }
-.headerDark  { background: #1a1a2e; border-bottom: none; box-shadow: none; }
-.headerSolid { background: #fff; border-bottom: 1px solid var(--border); }
+.headerHome     { background: var(--pink); border-bottom: none; box-shadow: none; }
+.headerScrolled { background: rgba(255,255,255,0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.3); box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+.headerLight    { background: rgba(255,255,255,0.97); border-bottom: 1px solid var(--border); box-shadow: 0 1px 16px rgba(0,0,0,0.07); backdrop-filter: blur(8px); }
+.headerDark     { background: #1a1a2e; border-bottom: none; box-shadow: none; }
+.headerSolid    { background: #fff; border-bottom: 1px solid var(--border); }
 
 /* ── Inner: 3-column grid logo centered ── */
 .inner {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   padding-top: 8px;

@@ -13,7 +13,8 @@ const navItems = [
 ]
 
 export default function AdminLayout() {
-  const { logged, logout } = useAuth()
+  const { logged, loading, logout } = useAuth()
+  if (loading) return null
   if (!logged) return <Navigate to="/admin" replace />
 
   return (

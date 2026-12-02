@@ -134,6 +134,17 @@
   transform: scale(1.04);
 }
 
+/* Second photo — stacked on top, fades in on hover */
+.playerPhotoHover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+.cardWithPhoto:hover .playerPhotoHover {
+  opacity: 1;
+}
+
 /* Gradient bottom overlay */
 .photoGradient {
   position: absolute;

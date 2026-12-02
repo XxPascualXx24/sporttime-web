@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useNoticias } from '../context/NoticiasContext'
 import styles from './Noticias.module.css'
 
@@ -61,34 +62,45 @@ export default function Noticias() {
           </p>
         )}
 
-        {groups.map((group, gi) => (
-          <section key={group.date} className={styles.group}>
-            <p className={styles.dateLabel}>{formatDate(group.date)}</p>
+        {groups.map((group, gi) => {
+          const featured = gi === 0 ? group.articles[0] : null
+          const rest     = gi === 0 ? group.articles.slice(1) : group.articles
 
-            {gi === 0 && group.articles[0] && (
-              <div className={styles.featured}>
-                <div className={styles.featuredImg} style={imgStyle(group.articles[0].image)} />
-                <Tag label={group.articles[0].tag} />
-                <span className={styles.time}>{group.articles[0].date}</span>
-                <div className={styles.featuredTitle}>{group.articles[0].title}</div>
-                <p className={styles.featuredContent}>{group.articles[0].content}</p>
-              </div>
-            )}
+          return (
+            <section key={group.date} className={styles.group}>
+              <p className={styles.dateLabel}>{formatDate(group.date)}</p>
 
-            {(gi === 0 ? group.articles.slice(1) : group.articles).length > 0 && (
-              <div className={styles.grid}>
-                {(gi === 0 ? group.articles.slice(1) : group.articles).map(a => (
-                  <div key={a.id} className={styles.card}>
-                    <div className={styles.cardImg} style={imgStyle(a.image)} />
-                    <Tag label={a.tag} />
-                    <span className={styles.time}>{a.date}</span>
-                    <div className={styles.cardTitle}>{a.title}</div>
+              {featured && (
+                <Link to={`/noticias/${featured.id}`} className={styles.featured}>
+                  <div className={styles.featuredImgWrap}>
+                    <div className={styles.featuredImg} style={imgStyle(featured.image)} />
+                    <Tag label={featured.tag} />
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-        ))}
+                  <div className={styles.featuredBody}>
+                    <h2 className={styles.featuredTitle}>{featured.title}</h2>
+                    <p className={styles.featuredContent}>{featured.content}</p>
+                  </div>
+                </Link>
+              )}
+
+              {rest.length > 0 && (
+                <div className={styles.grid}>
+                  {rest.map(a => (
+                    <Link key={a.id} to={`/noticias/${a.id}`} className={styles.card}>
+                      <div className={styles.cardImgWrap}>
+                        <div className={styles.cardImg} style={imgStyle(a.image)} />
+                        <Tag label={a.tag} />
+                      </div>
+                      <div className={styles.cardBody}>
+                        <h3 className={styles.cardTitle}>{a.title}</h3>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          )
+        })}
       </div>
     </main>
   )

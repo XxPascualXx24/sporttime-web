@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    // Público en general: cualquiera puede leer, solo el admin logueado escribe.
+    match /equipos/{id}            { allow read: if true; allow write: if isAdmin(); }
+    match /jugadoras/{id}          { allow read: if true; allow write: if isAdmin(); }
+    match /patrocinadores/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /historias/{id}          { allow read: if true; allow write: if isAdmin(); }
+    match /historiaCapitulos/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /historiaCronologia/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /historiaPalmares/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /config/{id}             { allow read: if true; allow write: if isAdmin(); }
+
+    // Noticias: los borradores solo los ve el admin, lo publicado es público.
+    match /noticias/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Todo lo demás, cerrado por defecto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { useLandingConfig } from '../context/LandingConfigContext'
+import { useEquipos } from '../context/EquiposContext'
 import styles from './QuienesSomos.module.css'
 
 function autoFormat(url) {
@@ -6,13 +7,17 @@ function autoFormat(url) {
   return url.includes('/upload/f_auto') ? url : url.replace('/upload/', '/upload/f_auto,q_auto/')
 }
 
-const stats = [
-  { value: '10', label: 'Equipos' },
-  { value: '+138', label: 'Jugadoras' },
-]
-
 export default function QuienesSomos() {
   const { config } = useLandingConfig()
+  const { equipos, jugadoras } = useEquipos()
+
+  const numEquipos = equipos.length
+  const numJugadoras = Object.values(jugadoras).reduce((sum, list) => sum + list.length, 0)
+
+  const stats = [
+    { value: String(numEquipos), label: 'Equipos' },
+    { value: `+${numJugadoras}`, label: 'Jugadoras' },
+  ]
   return (
     <section id="quienes-somos" className={`section section-light`} data-header-theme="light">
       <div className="container">
