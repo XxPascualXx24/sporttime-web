@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { useEquipos } from '../context/EquiposContext'
 import { esSporttime, nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
@@ -19,10 +19,12 @@ const aNumero = v => (v === '' || v === null || v === undefined ? null : Number.
 export default function AdminCompeticiones() {
   const { ligas, partidos, loading, importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos } = useCompeticiones()
   const [ligaId, setLigaId]   = useState(null)
+  const [jornadaSel, setJornadaSel] = useState(null)
   const [seccion, setSeccion] = useState('partidos')
   const [importing, setImporting] = useState(false)
 
   const liga = ligas.find(l => l.id === ligaId) ?? ligas[0]
+  const cambiarLiga = (id) => { setLigaId(id); setJornadaSel(null) }
 
   if (loading) return <div className={styles.page}><p className={styles.muted}>Cargando…</p></div>
 
@@ -60,7 +62,11 @@ export default function AdminCompeticiones() {
       <ImportarPdf
         ligas={ligas}
         partidos={partidos}
-        onLiga={(id, tipo) => { setLigaId(id); setSeccion(tipo === 'clasificacion' ? 'clasificacion' : 'partidos') }}
+        onLiga={(id, tipo, jornada) => {
+          setLigaId(id)
+          setSeccion(tipo === 'clasificacion' ? 'clasificacion' : 'partidos')
+          setJornadaSel(tipo === 'partidos' ? jornada : null)
+        }}
         importarPartidos={importarPartidos}
         updateLiga={updateLiga}
       />
@@ -70,7 +76,7 @@ export default function AdminCompeticiones() {
           <button
             key={l.id}
             className={`${styles.tab} ${l.id === liga.id ? styles.tabActive : ''}`}
-            onClick={() => setLigaId(l.id)}
+            onClick={() => cambiarLiga(l.id)}
           >
             {l.nombre}
           </button>
@@ -91,6 +97,8 @@ export default function AdminCompeticiones() {
             key={liga.id}
             liga={liga}
             partidos={partidos.filter(p => p.ligaId === liga.id)}
+            jornadaSel={jornadaSel}
+            setJornadaSel={setJornadaSel}
             addPartido={addPartido}
             updatePartido={updatePartido}
             deletePartido={deletePartido}
@@ -128,7 +136,7 @@ function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) 
         return
       }
       const plan = pdf.tipo === 'partidos' ? planPartidos(liga, partidos, pdf) : planClasificacion(liga, partidos, pdf)
-      onLiga(liga.id, pdf.tipo)
+      onLiga(liga.id, pdf.tipo, pdf.jornada)
       setEstado({ pdf, liga, plan })
     } catch (err) {
       setEstado({ error: err.message || 'No se ha podido leer el PDF.' })
@@ -240,18 +248,20 @@ function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) 
 
 /* ── Partidos ───────────────────────────────────────────── */
 
-function Partidos({ liga, partidos, addPartido, updatePartido, deletePartido }) {
+function Partidos({ liga, partidos, jornadaSel, setJornadaSel, addPartido, updatePartido, deletePartido }) {
   const [editando, setEditando] = useState(null) // 'nuevo' | partido id | null
 
   const siguienteJornada = Math.max(liga.baseJornada ?? 0, ...partidos.map(p => p.jornada ?? 0)) + 1
-  const porJornada = useMemo(() => {
-    const map = new Map()
-    for (const p of partidos) {
-      if (!map.has(p.jornada)) map.set(p.jornada, [])
-      map.get(p.jornada).push(p)
-    }
-    return [...map.entries()].sort((a, b) => b[0] - a[0])
-  }, [partidos])
+  const jornadas = [...new Set(partidos.map(p => p.jornada))].sort((a, b) => a - b)
+  const pendientes = new Set(partidos.filter(p => !jugado(p)).map(p => p.jornada))
+
+  // Default: the first jornada with a match still to be played, else the latest one
+  const jornada = jornadas.includes(jornadaSel) ? jornadaSel : (jornadas.find(j => pendientes.has(j)) ?? jornadas.at(-1))
+  const idx = jornadas.indexOf(jornada)
+  const deJornada = partidos.filter(p => p.jornada === jornada)
+  const pendientesJornada = deJornada.filter(p => !jugado(p)).length
+  const fechaJornada = deJornada.map(p => p.fecha).filter(Boolean).sort()[0]
+  const ir = (j) => { setEditando(null); setJornadaSel(j) }
 
   const guardar = async (form) => {
     const data = {
@@ -273,6 +283,7 @@ function Partidos({ liga, partidos, addPartido, updatePartido, deletePartido }) 
     if (editando === 'nuevo') await addPartido(data)
     else await updatePartido(editando, data)
     setEditando(null)
+    setJornadaSel(data.jornada) // show the jornada the match was saved in
   }
 
   const borrar = async (p) => {
@@ -290,18 +301,45 @@ function Partidos({ liga, partidos, addPartido, updatePartido, deletePartido }) 
       </p>
 
       {editando === 'nuevo'
-        ? <PartidoForm liga={liga} inicial={partidoVacio(siguienteJornada)} onSave={guardar} onCancel={() => setEditando(null)} />
+        ? <PartidoForm liga={liga} inicial={partidoVacio(jornada ?? siguienteJornada)} onSave={guardar} onCancel={() => setEditando(null)} />
         : <button className={styles.btnAdd} onClick={() => setEditando('nuevo')}>+ Añadir partido</button>
       }
 
-      {porJornada.length === 0 && editando !== 'nuevo' && (
+      {jornadas.length === 0 && editando !== 'nuevo' && (
         <p className={styles.empty}>Aún no hay partidos registrados en esta liga.</p>
       )}
 
-      {porJornada.map(([jornada, lista]) => (
-        <section key={jornada} className={styles.jornada}>
-          <h3 className={styles.jornadaTitle}>Jornada {jornada}</h3>
-          {lista.map(p => editando === p.id
+      {jornadas.length > 0 && (
+        <>
+          <div className={styles.jornadaNav}>
+            <button className={styles.navBtn} onClick={() => ir(jornadas[idx - 1])} disabled={idx <= 0} aria-label="Jornada anterior">‹</button>
+            <div className={styles.navInfo}>
+              <strong>Jornada {jornada}</strong>
+              <span>
+                {fechaJornada ? `${partesFecha(fechaJornada).larga} · ` : ''}
+                {deJornada.length} partido{deJornada.length !== 1 ? 's' : ''}
+                {pendientesJornada > 0 ? ` · ${pendientesJornada} pendiente${pendientesJornada !== 1 ? 's' : ''}` : ''}
+              </span>
+            </div>
+            <button className={styles.navBtn} onClick={() => ir(jornadas[idx + 1])} disabled={idx >= jornadas.length - 1} aria-label="Jornada siguiente">›</button>
+          </div>
+
+          <div className={styles.jornadaPills} role="tablist" aria-label="Jornadas">
+            {jornadas.map(j => (
+              <button
+                key={j}
+                role="tab"
+                aria-selected={j === jornada}
+                title={pendientes.has(j) ? `Jornada ${j}: con partidos pendientes` : `Jornada ${j}`}
+                className={`${styles.pill} ${j === jornada ? styles.pillActive : ''} ${pendientes.has(j) ? styles.pillPend : ''}`}
+                onClick={() => ir(j)}
+              >
+                {j}
+              </button>
+            ))}
+          </div>
+
+          {deJornada.map(p => editando === p.id
             ? <PartidoForm
                 key={p.id}
                 liga={liga}
@@ -316,8 +354,8 @@ function Partidos({ liga, partidos, addPartido, updatePartido, deletePartido }) 
               />
             : <PartidoRow key={p.id} p={p} onEdit={() => setEditando(p.id)} onDelete={() => borrar(p)} />
           )}
-        </section>
-      ))}
+        </>
+      )}
     </div>
   )
 }

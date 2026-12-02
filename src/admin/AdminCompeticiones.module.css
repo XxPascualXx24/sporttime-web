@@ -72,12 +72,52 @@
 }
 .btnDel:hover { background: #fee2e2; }
 
-/* ── Match list ── */
-.jornada { margin-bottom: 24px; }
-.jornadaTitle {
-  font-size: 12px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.06em; color: #9ca3af; margin-bottom: 8px;
+/* ── Jornada selector ── */
+.jornadaNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
 }
+.navBtn {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid #e5e7eb; background: #fff;
+  font-size: 20px; line-height: 1; color: var(--dark);
+  cursor: pointer;
+}
+.navBtn:hover:not(:disabled) { border-color: var(--pink); color: var(--pink); }
+.navBtn:disabled { opacity: 0.3; cursor: default; }
+.navInfo { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.navInfo strong { font-size: 15px; color: var(--dark); }
+.navInfo span { font-size: 12px; color: #9ca3af; }
+
+.jornadaPills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.pill {
+  position: relative;
+  min-width: 34px; height: 30px; padding: 0 8px;
+  border-radius: 8px;
+  border: 1.5px solid #e5e7eb; background: #fff;
+  font-size: 13px; font-weight: 600; color: #6b7280;
+  cursor: pointer;
+}
+.pill:hover { border-color: var(--pink); color: var(--pink); }
+.pillActive, .pillActive:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+/* small dot: this jornada still has matches without a result */
+.pillPend::after {
+  content: '';
+  position: absolute; top: 3px; right: 3px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #ea580c;
+}
+.pillActive.pillPend::after { background: #fff; }
+
+/* ── Match list ── */
 
 .row {
   display: grid;
