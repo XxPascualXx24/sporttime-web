@@ -241,6 +241,12 @@
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 6px 14px;
 }
+.aviso {
+  font-size: 13px; line-height: 1.5; color: #9a3412;
+  background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+  padding: 10px 14px; margin: 0;
+}
+
 .equipoTabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .equipoTab {
   display: inline-flex; align-items: center; gap: 6px;

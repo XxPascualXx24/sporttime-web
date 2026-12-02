@@ -553,6 +553,13 @@ function PartidoForm({ liga, inicial, onSave, onCancel }) {
             </div>
           ))}
           <button type="button" className={styles.btnGhost} onClick={addGol}>+ Añadir gol</button>
+
+          {golesSporttime === null && (form.convocadas.length > 0 || form.goleadoras.length > 0) && (
+            <p className={styles.aviso}>
+              Este partido aún no tiene resultado. Las convocadas, los goles y la portería a cero
+              no se sumarán a las fichas de las jugadoras hasta que pongas el marcador.
+            </p>
+          )}
         </div>
       )}
 
