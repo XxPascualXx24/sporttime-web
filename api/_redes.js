@@ -85,16 +85,31 @@ export async function leerRedes(token) {
   const pagina = await graph('/me?fields=id,name,instagram_business_account', token)
   const errores = []
 
-  const igId = pagina.instagram_business_account?.id
+  // Pages linked to Instagram from Instagram's side expose it as connected_instagram_account
+  const conectada = pagina.instagram_business_account ? null
+    : await graph('/me?fields=connected_instagram_account', token).then(r => r.connected_instagram_account).catch(() => null)
+  const igId = pagina.instagram_business_account?.id ?? conectada?.id
   const instagram = igId
     ? graph(`/${igId}/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=${LIMITE}`, token)
       .then(r => (r.data ?? []).map(deInstagram))
       .catch(e => { errores.push(`Instagram: ${e.message}`); return [] })
     : Promise.resolve((errores.push('Instagram: la página de Facebook no tiene una cuenta de Instagram profesional vinculada.'), []))
 
-  const facebook = graph(`/me/posts?fields=id,message,full_picture,permalink_url,created_time&limit=${LIMITE}`, token)
-    .then(r => (r.data ?? []).filter(p => p.message || p.full_picture).map(deFacebook))
-    .catch(e => { errores.push(`Facebook: ${e.message}`); return [] })
+  // /posts is refused for some Pages; /published_posts and /feed give the same posts
+  const campos = `fields=id,message,full_picture,permalink_url,created_time,from&limit=${LIMITE}`
+  const facebook = (async () => {
+    let ultimo
+    for (const ruta of ['posts', 'published_posts', 'feed']) {
+      try {
+        const r = await graph(`/me/${ruta}?${campos}`, token)
+        return (r.data ?? [])
+          .filter(p => (p.message || p.full_picture) && (ruta !== 'feed' || !p.from || p.from.id === pagina.id))
+          .map(deFacebook)
+      } catch (e) { ultimo = (ultimo ? ultimo + " | " : "") + `${ruta}: ${e.message.slice(0, 90)}` }
+    }
+    errores.push(`Facebook: ${ultimo}`)
+    return []
+  })()
 
   const [ig, fb] = await Promise.all([instagram, facebook])
 
