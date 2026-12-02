@@ -3,8 +3,8 @@ import { useNoticias } from '../context/NoticiasContext'
 import styles from './Actualidad.module.css'
 
 export default function Actualidad() {
-  const { noticias } = useNoticias()
-  const published = noticias.filter(n => n.status === 'published').slice(0, 5)
+  const { publicadas } = useNoticias()
+  const published = publicadas.slice(0, 5)
 
   if (published.length === 0) return null
 

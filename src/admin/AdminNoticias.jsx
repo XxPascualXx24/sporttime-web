@@ -53,6 +53,63 @@ export default function AdminNoticias() {
           </div>
         ))}
       </div>
+
+      <Redes />
     </div>
+  )
+}
+
+function Redes() {
+  const { redes, ocultas, setPostOculto } = useNoticias()
+  const oculta = new Set(ocultas)
+
+  return (
+    <section className={styles.redes}>
+      <h2 className={styles.redesTitle}>Publicaciones de Instagram y Facebook</h2>
+      <p className={styles.sub}>
+        Salen solas en Noticias. Si alguna no la quieres en la web, pulsa «Visible» para ocultarla.
+        Las publicaciones nuevas tardan hasta media hora en aparecer.
+      </p>
+
+      {redes.cargando ? (
+        <p className={styles.empty}>Cargando publicaciones…</p>
+      ) : !redes.conectado ? (
+        <div className={styles.aviso}>
+          <strong>Instagram y Facebook no están conectados.</strong>{' '}
+          Falta guardar la clave de Meta (<code>META_PAGE_TOKEN</code>) en Vercel, o ha dejado de valer
+          (por ejemplo, si se cambió la contraseña de Facebook). Hay que repetir los pasos 5 a 8 de la guía.
+          {redes.errores.map(e => <span key={e} className={styles.errorLine}>{e}</span>)}
+        </div>
+      ) : (
+        <>
+          {redes.errores.map(e => <p key={e} className={styles.aviso}>{e}</p>)}
+          <div className={styles.table}>
+            {redes.posts.length === 0 && <p className={styles.empty}>Todavía no hay publicaciones.</p>}
+            {redes.posts.map(p => {
+              const visible = !oculta.has(p.id)
+              return (
+                <div key={p.id} className={`${styles.redRow} ${visible ? '' : styles.redOculta}`}>
+                  {p.image
+                    ? <img src={p.image} alt="" className={styles.redImg} />
+                    : <span className={styles.redImg} />}
+                  <div className={styles.redInfo}>
+                    <span className={styles.rowTitle}>{p.title}</span>
+                    <span className={styles.date}>{p.tag} · {p.date}</span>
+                  </div>
+                  <button
+                    className={`${styles.badge} ${visible ? styles.pub : styles.draft}`}
+                    onClick={() => setPostOculto(p.id, visible)}
+                    title="Haz clic para mostrarla u ocultarla en la web"
+                  >
+                    {visible ? 'Visible' : 'Oculta'}
+                  </button>
+                  <a href={p.link} target="_blank" rel="noopener noreferrer" className={styles.edit}>Ver original ↗</a>
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )}
+    </section>
   )
 }

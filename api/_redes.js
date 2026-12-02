@@ -1,0 +1,101 @@
+// Turns the club's Instagram and Facebook posts (Meta Graph API) into the same
+// shape as a news article, so the website can list them next to the news
+// written in the admin. Files starting with "_" are not routes on Vercel.
+
+const GRAPH = 'https://graph.facebook.com/v23.0'
+const LIMITE = 12
+
+// 'YYYY-MM-DD' in Spanish time, so a post at 00:30 counts for the right day
+function diaEnEspana(iso) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(iso))
+}
+
+// First line of the text as the title (cut at a word if it is long), the rest as the body
+export function tituloYTexto(texto = '', porDefecto) {
+  const lineas = texto.split('\n')
+  const primera = (lineas.find(l => l.trim()) ?? '').trim()
+  if (!primera) return { title: porDefecto, content: '' }
+
+  let title = primera
+  let content = texto.slice(texto.indexOf(primera) + primera.length).trim()
+  if (title.length > 90) {
+    const corte = title.lastIndexOf(' ', 85)
+    title = title.slice(0, corte > 40 ? corte : 85).replace(/[\s,.;:–-]+$/, '') + '…'
+    content = texto.trim() // the title is cut, so the body keeps the whole text
+  }
+  return { title, content }
+}
+
+export function deInstagram(m) {
+  const { title, content } = tituloYTexto(m.caption, 'Publicación de Instagram')
+  return {
+    id: `ig-${m.id}`,
+    fuente: 'instagram',
+    tag: 'Instagram',
+    status: 'published',
+    title,
+    content,
+    image: m.media_type === 'VIDEO' ? (m.thumbnail_url ?? null) : (m.media_url ?? null),
+    esVideo: m.media_type === 'VIDEO',
+    link: m.permalink,
+    date: diaEnEspana(m.timestamp),
+    publicado: new Date(m.timestamp).toISOString(),
+  }
+}
+
+export function deFacebook(p) {
+  const { title, content } = tituloYTexto(p.message, 'Publicación de Facebook')
+  return {
+    id: `fb-${p.id}`,
+    fuente: 'facebook',
+    tag: 'Facebook',
+    status: 'published',
+    title,
+    content,
+    image: p.full_picture ?? null,
+    esVideo: false,
+    link: p.permalink_url,
+    date: diaEnEspana(p.created_time),
+    publicado: new Date(p.created_time).toISOString(),
+  }
+}
+
+const clave = (t = '') => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 60)
+
+// Many clubs share every Instagram post to Facebook too: keep only the Instagram one
+export function unir(instagram, facebook) {
+  const textosIg = new Set(instagram.map(p => clave(p.title + p.content)).filter(Boolean))
+  const fb = facebook.filter(p => {
+    const k = clave(p.title + p.content)
+    return !(k && textosIg.has(k))
+  })
+  return [...instagram, ...fb].sort((a, b) => b.publicado.localeCompare(a.publicado))
+}
+
+async function graph(path, token) {
+  const sep = path.includes('?') ? '&' : '?'
+  const res = await fetch(`${GRAPH}${path}${sep}access_token=${encodeURIComponent(token)}`)
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok || json.error) throw new Error(json.error?.message ?? `HTTP ${res.status}`)
+  return json
+}
+
+// token: a Facebook Page access token with pages_read_engagement and instagram_basic
+export async function leerRedes(token) {
+  const pagina = await graph('/me?fields=id,name,instagram_business_account', token)
+  const errores = []
+
+  const igId = pagina.instagram_business_account?.id
+  const instagram = igId
+    ? graph(`/${igId}/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=${LIMITE}`, token)
+      .then(r => (r.data ?? []).map(deInstagram))
+      .catch(e => { errores.push(`Instagram: ${e.message}`); return [] })
+    : Promise.resolve((errores.push('Instagram: la página de Facebook no tiene una cuenta de Instagram profesional vinculada.'), []))
+
+  const facebook = graph(`/me/posts?fields=id,message,full_picture,permalink_url,created_time&limit=${LIMITE}`, token)
+    .then(r => (r.data ?? []).filter(p => p.message || p.full_picture).map(deFacebook))
+    .catch(e => { errores.push(`Facebook: ${e.message}`); return [] })
+
+  const [ig, fb] = await Promise.all([instagram, facebook])
+  return { pagina: pagina.name, posts: unir(ig, fb), errores }
+}

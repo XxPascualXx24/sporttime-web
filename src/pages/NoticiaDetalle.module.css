@@ -69,6 +69,36 @@
   background: linear-gradient(135deg, var(--pink) 0%, var(--pink-dark) 55%, #1a0a10 100%);
 }
 
+.socialImgWrap {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 32px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+.socialImg { display: block; max-width: 100%; max-height: 620px; object-fit: contain; }
+.play {
+  position: absolute; inset: 0; margin: auto;
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55); color: #fff;
+  display: grid; place-items: center; font-size: 28px; padding-left: 5px;
+}
+.verOriginal {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.verOriginal:hover { filter: brightness(0.95); }
+
 .body {
   max-width: 720px;
   margin: 0 auto;

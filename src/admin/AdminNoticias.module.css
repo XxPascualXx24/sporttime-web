@@ -132,3 +132,31 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+/* ── Instagram / Facebook posts ── */
+.redes { margin-top: 48px; }
+.redesTitle { font-size: 22px; font-weight: 900; color: var(--dark); margin: 0 0 4px; }
+.redes > .sub { margin-bottom: 16px; line-height: 1.5; }
+.aviso {
+  background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+  border-radius: 12px; padding: 14px 18px; font-size: 14px; line-height: 1.5; margin: 0 0 12px;
+}
+.errorLine { display: block; margin-top: 6px; font-size: 12px; opacity: 0.85; }
+.redRow {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+}
+.redRow:first-child { border-top: none; }
+.redOculta { opacity: 0.5; }
+.redImg { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--bg-muted); display: block; }
+.redInfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+@media (max-width: 640px) {
+  .redRow { grid-template-columns: 48px minmax(0, 1fr); }
+  .redImg { width: 48px; height: 48px; }
+  .redRow > .badge, .redRow > .edit { grid-column: 2; justify-self: start; }
+}
