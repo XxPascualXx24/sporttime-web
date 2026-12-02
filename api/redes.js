@@ -12,7 +12,8 @@ export default async function handler(req, res) {
 
   try {
     const { pagina, posts, errores } = await leerRedes(token)
-    res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=86400')
+    // if something failed, ask again soon so a fixed token shows up quickly
+    res.setHeader('Cache-Control', errores.length ? 's-maxage=60' : 's-maxage=1800, stale-while-revalidate=86400')
     return res.status(200).json({ conectado: true, pagina, posts, errores })
   } catch (e) {
     // Usually an expired or revoked token: tell the admin, keep the site working
