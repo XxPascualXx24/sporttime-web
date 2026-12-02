@@ -384,16 +384,38 @@ function PartidoRow({ p, onEdit, onDelete }) {
 }
 
 function PartidoForm({ liga, inicial, onSave, onCancel }) {
-  const { jugadoras } = useEquipos()
+  const { equipos: clubEquipos, jugadoras } = useEquipos()
   const [form, setForm]     = useState(inicial)
   const [saving, setSaving] = useState(false)
   const [error, setError]   = useState('')
+  const [tabEquipo, setTabEquipo] = useState(liga.equipoId)
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
   const equipos = (liga.equipos ?? []).map(e => e.nombre)
   const lado = ladoSporttime(form)
-  const plantilla = (jugadoras[liga.equipoId] ?? []).filter(j => j.position !== 'Entrenadora')
-  const nombreDe = id => plantilla.find(j => j.id === id)?.name ?? '—'
+
+  // Players can be called up from any club team (e.g. a cadete playing with the juvenil)
+  const plantillaDe = id => (jugadoras[id] ?? []).filter(j => j.position !== 'Entrenadora')
+  const porId = new Map(clubEquipos.flatMap(e => plantillaDe(e.id).map(j => [j.id, { ...j, equipo: e }])))
+  const nombreDe = id => {
+    const j = porId.get(id)
+    if (!j) return '—'
+    return j.equipoId === liga.equipoId ? j.name : `${j.name} (${j.equipo.name})`
+  }
+  // own team first, then the rest in club order
+  const tabs = [...clubEquipos].sort((a, b) => (b.id === liga.equipoId) - (a.id === liga.equipoId))
+  const plantilla = plantillaDe(tabEquipo)
+  const convocadasDe = id => form.convocadas.filter(c => porId.get(c)?.equipoId === id).length
+
+  // scorers: own squad + anyone called up (+ any already saved), grouped by team
+  const idsGoleadoras = new Set([
+    ...plantillaDe(liga.equipoId).map(j => j.id),
+    ...form.convocadas,
+    ...form.goleadoras.map(g => g.jugadoraId).filter(Boolean),
+  ])
+  const gruposGoleadoras = tabs
+    .map(e => ({ equipo: e, jugadoras: plantillaDe(e.id).filter(j => idsGoleadoras.has(j.id)) }))
+    .filter(g => g.jugadoras.length)
 
   const golesSporttime = lado === 'local' ? aNumero(form.golesLocal) : lado === 'visitante' ? aNumero(form.golesVisitante) : null
 
@@ -457,7 +479,24 @@ function PartidoForm({ liga, inicial, onSave, onCancel }) {
 
       {lado && (
         <div className={styles.sporttimeBlock}>
-          <p className={styles.blockTitle}>Convocadas</p>
+          <p className={styles.blockTitle}>
+            Convocadas <span className={styles.optional}>· {form.convocadas.length} elegidas. Puedes subir jugadoras de otros equipos desde sus pestañas.</span>
+          </p>
+          <div className={styles.equipoTabs}>
+            {tabs.map(e => {
+              const n = convocadasDe(e.id)
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  className={`${styles.equipoTab} ${tabEquipo === e.id ? styles.equipoTabActive : ''}`}
+                  onClick={() => setTabEquipo(e.id)}
+                >
+                  {e.name}{n > 0 && <span className={styles.equipoTabCount}>{n}</span>}
+                </button>
+              )
+            })}
+          </div>
           {plantilla.length === 0
             ? <p className={styles.muted}>Este equipo no tiene jugadoras dadas de alta en Equipos.</p>
             : (
@@ -470,6 +509,19 @@ function PartidoForm({ liga, inicial, onSave, onCancel }) {
                 ))}
               </div>
             )}
+
+          {form.convocadas.length > 0 && (
+            <div className={styles.chips}>
+              {[...form.convocadas]
+                .sort((a, b) => tabs.findIndex(e => e.id === porId.get(a)?.equipoId) - tabs.findIndex(e => e.id === porId.get(b)?.equipoId))
+                .map(id => (
+                  <span key={id} className={`${styles.chip} ${porId.get(id)?.equipoId !== liga.equipoId ? styles.chipOtro : ''}`}>
+                    {nombreDe(id)}
+                    <button type="button" aria-label={`Quitar ${nombreDe(id)}`} onClick={() => toggleConvocada(id)}>×</button>
+                  </span>
+                ))}
+            </div>
+          )}
 
           <label className={styles.label}>Portera del partido <span className={styles.optional}>(cuenta la portería a cero si el rival no marca)</span>
             <select className={styles.input} value={form.porteraId} onChange={e => set('porteraId', e.target.value)}>
@@ -490,7 +542,11 @@ function PartidoForm({ liga, inicial, onSave, onCancel }) {
             <div key={i} className={styles.golRow}>
               <select className={styles.input} value={g.jugadoraId} onChange={e => setGol(i, 'jugadoraId', e.target.value)}>
                 <option value="">Elige jugadora…</option>
-                {plantilla.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
+                {gruposGoleadoras.map(({ equipo, jugadoras: js }) => (
+                  <optgroup key={equipo.id} label={equipo.name}>
+                    {js.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
+                  </optgroup>
+                ))}
               </select>
               <input className={`${styles.input} ${styles.minuto}`} type="number" min="0" max="130" placeholder="Min." value={g.minuto} onChange={e => setGol(i, 'minuto', e.target.value)} />
               <button type="button" className={styles.btnDel} onClick={() => removeGol(i)}>Quitar</button>

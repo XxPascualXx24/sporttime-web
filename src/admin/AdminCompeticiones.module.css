@@ -241,6 +241,34 @@
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 6px 14px;
 }
+.equipoTabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.equipoTab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1.5px solid #e5e7eb; background: #fff;
+  font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer;
+}
+.equipoTab:hover { border-color: var(--pink); color: var(--pink); }
+.equipoTabActive, .equipoTabActive:hover { background: var(--dark); border-color: var(--dark); color: #fff; }
+.equipoTabCount {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--pink); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 4px 3px 10px; border-radius: 999px;
+  background: #fff; border: 1px solid #ffd6e0;
+  font-size: 12px; color: var(--dark);
+}
+.chipOtro { background: #f5f3ff; border-color: #ddd6fe; }
+.chip button {
+  border: none; background: none; cursor: pointer;
+  font-size: 15px; line-height: 1; color: #9ca3af; padding: 0 4px;
+}
+.chip button:hover { color: #ef4444; }
+
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dark); cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: var(--pink); }
 
