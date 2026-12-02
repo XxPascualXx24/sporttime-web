@@ -52,10 +52,19 @@ export function CompeticionesProvider({ children }) {
     await deleteDoc(doc(db, 'partidos', id))
   }, [])
 
+  // One batch, so a PDF import is applied completely or not at all
+  const importarPartidos = useCallback(async ({ crear, actualizar }) => {
+    const batch = writeBatch(db)
+    const createdAt = new Date().toISOString()
+    for (const data of crear) batch.set(doc(collection(db, 'partidos')), { ...data, createdAt })
+    for (const { id, cambios } of actualizar) batch.update(doc(db, 'partidos', id), cambios)
+    await batch.commit()
+  }, [])
+
   const value = useMemo(() => ({
     ligas, partidos, loading: loadingLigas || loadingPartidos,
-    importarLigas, updateLiga, addPartido, updatePartido, deletePartido,
-  }), [ligas, partidos, loadingLigas, loadingPartidos, importarLigas, updateLiga, addPartido, updatePartido, deletePartido])
+    importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos,
+  }), [ligas, partidos, loadingLigas, loadingPartidos, importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos])
 
   return (
     <CompeticionesContext.Provider value={value}>

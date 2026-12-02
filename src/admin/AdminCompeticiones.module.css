@@ -103,6 +103,43 @@
 .badgeOk   { background: #f0fdf4; color: #16a34a; }
 .badgePend { background: #fff7ed; color: #ea580c; }
 
+.badgeMuted, .badgeError {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  border-radius: 999px; padding: 3px 10px;
+}
+.badgeMuted { background: #f3f4f6; color: #6b7280; }
+.badgeError { background: #fee2e2; color: #dc2626; }
+
+/* ── PDF import ── */
+.importBox {
+  background: #fff;
+  border: 1.5px dashed #ffd6e0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.importHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.importHead > .btnPink { flex-shrink: 0; white-space: nowrap; }
+.importPreview { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.importRow {
+  display: grid;
+  grid-template-columns: 110px 150px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #f3f4f6;
+  border-radius: 8px;
+}
+.importRow > .error { grid-column: 1 / -1; margin: 0; }
+.importRow > span:first-child { justify-self: start; }
+.importList {
+  columns: 2;
+  font-size: 13px;
+  color: var(--dark);
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
 /* ── Form ── */
 .form {
   background: #f9fafb;
@@ -199,4 +236,7 @@
   .formGrid { grid-template-columns: 1fr 1fr; }
   .marcador { grid-template-columns: 1fr 56px auto 56px 1fr; }
   .row { grid-template-columns: 1fr; gap: 6px; }
+  .importHead { flex-direction: column; align-items: flex-start; }
+  .importRow { grid-template-columns: 1fr; gap: 4px; }
+  .importList { columns: 1; }
 }

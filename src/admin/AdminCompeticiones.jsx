@@ -1,7 +1,9 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { useEquipos } from '../context/EquiposContext'
 import { esSporttime, nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
+import { leerPdfFFCV } from '../utils/pdfFFCV'
+import { ligaDelPdf, planPartidos, planClasificacion } from '../utils/importacionFFCV'
 import seedLigas from '../data/ligas-2026-2027.json'
 import styles from './AdminCompeticiones.module.css'
 
@@ -15,7 +17,7 @@ const partidoVacio = (jornada) => ({
 const aNumero = v => (v === '' || v === null || v === undefined ? null : Number.parseInt(v, 10))
 
 export default function AdminCompeticiones() {
-  const { ligas, partidos, loading, importarLigas, updateLiga, addPartido, updatePartido, deletePartido } = useCompeticiones()
+  const { ligas, partidos, loading, importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos } = useCompeticiones()
   const [ligaId, setLigaId]   = useState(null)
   const [seccion, setSeccion] = useState('partidos')
   const [importing, setImporting] = useState(false)
@@ -55,6 +57,14 @@ export default function AdminCompeticiones() {
         </div>
       </div>
 
+      <ImportarPdf
+        ligas={ligas}
+        partidos={partidos}
+        onLiga={(id, tipo) => { setLigaId(id); setSeccion(tipo === 'clasificacion' ? 'clasificacion' : 'partidos') }}
+        importarPartidos={importarPartidos}
+        updateLiga={updateLiga}
+      />
+
       <div className={styles.tabs}>
         {ligas.map(l => (
           <button
@@ -85,8 +95,145 @@ export default function AdminCompeticiones() {
             updatePartido={updatePartido}
             deletePartido={deletePartido}
           />
-        : <ClasificacionBase key={liga.id} liga={liga} updateLiga={updateLiga} />
+        : <ClasificacionBase key={`${liga.id}:${liga.baseJornada}`} liga={liga} updateLiga={updateLiga} />
       }
+    </div>
+  )
+}
+
+/* ── Importar PDF de la FFCV ────────────────────────────── */
+
+const ESTADOS = {
+  nuevo:       { texto: 'Nuevo',         resumen: 'nuevos',         clase: 'badgeOk' },
+  actualizar:  { texto: 'Se actualiza',  resumen: 'se actualizan',  clase: 'badgePend' },
+  igual:       { texto: 'Sin cambios',   resumen: 'sin cambios',    clase: 'badgeMuted' },
+  desconocido: { texto: 'No se importa', resumen: 'no se importan', clase: 'badgeError' },
+}
+
+function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) {
+  const inputRef = useRef()
+  const [estado, setEstado] = useState(null) // { leyendo } | { error } | { pdf, liga, plan } | { hecho }
+  const [guardando, setGuardando] = useState(false)
+
+  const elegir = async (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    setEstado({ leyendo: file.name })
+    try {
+      const pdf = await leerPdfFFCV(file)
+      const liga = ligaDelPdf(ligas, pdf)
+      if (!liga) {
+        setEstado({ error: `Este PDF es de «${pdf.competicion}», que no coincide con ninguna de las ligas cargadas.` })
+        return
+      }
+      const plan = pdf.tipo === 'partidos' ? planPartidos(liga, partidos, pdf) : planClasificacion(liga, partidos, pdf)
+      onLiga(liga.id, pdf.tipo)
+      setEstado({ pdf, liga, plan })
+    } catch (err) {
+      setEstado({ error: err.message || 'No se ha podido leer el PDF.' })
+    }
+  }
+
+  const confirmar = async () => {
+    const { pdf, liga, plan } = estado
+    setGuardando(true)
+    try {
+      if (pdf.tipo === 'partidos') {
+        const crear = plan.filter(f => f.estado === 'nuevo').map(f => f.partido)
+        const actualizar = plan.filter(f => f.estado === 'actualizar').map(({ id, cambios }) => ({ id, cambios }))
+        await importarPartidos({ crear, actualizar })
+        setEstado({ hecho: `Jornada ${pdf.jornada} de ${liga.nombre}: ${crear.length} partidos nuevos y ${actualizar.length} actualizados.` })
+      } else {
+        await updateLiga(liga.id, plan.cambios)
+        setEstado({ hecho: `Clasificación de ${liga.nombre} actualizada a la jornada ${pdf.jornada}.` })
+      }
+    } catch {
+      setEstado(s => ({ ...s, errorGuardar: 'No se ha podido guardar. Comprueba que has iniciado sesión y vuelve a intentarlo.' }))
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const { pdf, liga, plan } = estado ?? {}
+
+  return (
+    <div className={styles.importBox}>
+      <div className={styles.importHead}>
+        <div>
+          <p className={styles.blockTitle}>Importar PDF de la FFCV</p>
+          <p className={styles.muted}>Sube el PDF de partidos de una jornada o el de la clasificación. La liga se detecta sola.</p>
+        </div>
+        <button className={styles.btnPink} onClick={() => inputRef.current.click()} disabled={!!estado?.leyendo || guardando}>
+          {estado?.leyendo ? 'Leyendo…' : 'Elegir PDF'}
+        </button>
+        <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={elegir} hidden />
+      </div>
+
+      {estado?.error && <p className={styles.error}>{estado.error}</p>}
+      {estado?.hecho && <p className={styles.countOk}>✓ {estado.hecho}</p>}
+
+      {plan && pdf.tipo === 'partidos' && (
+        <div className={styles.importPreview}>
+          <p className={styles.blockTitle}>
+            {liga.nombre} · Jornada {pdf.jornada}
+            <span className={styles.muted}>
+              {' '}· {['nuevo', 'actualizar', 'igual', 'desconocido']
+                .map(k => [k, plan.filter(f => f.estado === k).length])
+                .filter(([, n]) => n)
+                .map(([k, n]) => `${n} ${ESTADOS[k].resumen}`)
+                .join(' · ')}
+            </span>
+          </p>
+          {plan.map((f, i) => (
+            <div key={i} className={styles.importRow}>
+              <span className={styles[ESTADOS[f.estado].clase]}>{ESTADOS[f.estado].texto}</span>
+              <span className={styles.rowFecha}>{partesFecha(f.fila.fecha).larga}{f.fila.hora ? ` · ${f.fila.hora}` : ''}</span>
+              <span className={styles.rowTeams}>
+                {nombreVisible(f.fila.local)}
+                <strong className={styles.rowScore}>{f.fila.golesLocal !== null ? `${f.fila.golesLocal} - ${f.fila.golesVisitante}` : 'vs'}</strong>
+                {nombreVisible(f.fila.visitante)}
+              </span>
+              {f.estado === 'desconocido' && (
+                <span className={styles.error}>Equipo que no está en la liga: {f.desconocidos.join(', ')}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {plan && pdf.tipo === 'clasificacion' && (
+        <div className={styles.importPreview}>
+          <p className={styles.blockTitle}>
+            {liga.nombre} · Clasificación de la jornada {pdf.jornada}
+            <span className={styles.muted}> · {pdf.equipos.length} equipos. Sustituye a la clasificación de partida actual (jornada {liga.baseJornada}).</span>
+          </p>
+          {plan.desaparecen.length > 0 && (
+            <p className={styles.error}>
+              Estos equipos ya no salen en el PDF pero tienen partidos registrados, que dejarían de contar: {plan.desaparecen.join(', ')}
+            </p>
+          )}
+          <ol className={styles.importList}>
+            {pdf.equipos.map(e => <li key={e.nombre}>{nombreVisible(e.nombre)} — {e.base.pts} pts</li>)}
+          </ol>
+        </div>
+      )}
+
+      {plan && (
+        <>
+          {estado.errorGuardar && <p className={styles.error}>{estado.errorGuardar}</p>}
+          <div className={styles.btns}>
+            <button
+              className={styles.btnPink}
+              onClick={confirmar}
+              disabled={guardando || (pdf.tipo === 'partidos' && !plan.some(f => f.estado === 'nuevo' || f.estado === 'actualizar'))}
+            >
+              {guardando ? 'Guardando…' : pdf.tipo === 'partidos' ? 'Importar partidos' : 'Actualizar clasificación'}
+            </button>
+            <button className={styles.btnGhost} onClick={() => setEstado(null)} disabled={guardando}>Cancelar</button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
