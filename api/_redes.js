@@ -97,5 +97,15 @@ export async function leerRedes(token) {
     .catch(e => { errores.push(`Facebook: ${e.message}`); return [] })
 
   const [ig, fb] = await Promise.all([instagram, facebook])
+
+  // When something fails, say what the token can actually do (never the token itself)
+  if (errores.length) {
+    const info = await graph(`/debug_token?input_token=${encodeURIComponent(token)}`, token)
+      .then(r => r.data).catch(() => null)
+    if (info) {
+      const caduca = info.expires_at ? new Date(info.expires_at * 1000).toLocaleDateString('es-ES') : 'nunca'
+      errores.push(`Clave: tipo ${info.type ?? '?'}, caduca ${caduca}, permisos: ${(info.scopes ?? []).join(', ') || 'ninguno'}`)
+    }
+  }
   return { pagina: pagina.name, posts: unir(ig, fb), errores }
 }
