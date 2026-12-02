@@ -1,129 +1,30 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import styles from './CalendarioPage.module.css'
 import PartidoModal from '../components/PartidoModal'
-
-const SPORTTIME_CODE = '900768378'
-const SPORTTIME_CODES = new Set([
-  '900768378', // Primer Equipo
-  '901124018', // Alevín
-  '28409029',  // Infantil
-  '29887551',  // Cadete
-  '901135309', // Juvenil
-])
-
-const EQUIPOS = [
-  { nombre: 'Primer Equipo', codEquipo: '900768378' },
-  { nombre: 'Juvenil',       codEquipo: '901135309' },
-  { nombre: 'Cadete',        codEquipo: '29887551'  },
-  { nombre: 'Infantil',      codEquipo: '28409029'  },
-  { nombre: 'Alevín',        codEquipo: '901124018' },
-]
-
-const API = (params) => '/api/ffcv?' + new URLSearchParams(params).toString()
-
-function isSporttimeMatch(p) {
-  return SPORTTIME_CODES.has(p.codLocal) || SPORTTIME_CODES.has(p.codVisit)
-}
-
-function formatFecha(fecha) {
-  if (!fecha) return ''
-  const [d, m, a] = fecha.split('/')
-  const meses = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-  return `${parseInt(d)} ${meses[parseInt(m)]} ${a}`
-}
+import { useCompeticiones } from '../context/CompeticionesContext'
+import { nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
 
 export default function CalendarioPage() {
-  const [equipoIdx, setEquipoIdx]         = useState(0)
-  const [temporadas, setTemporadas]       = useState([])
-  const [tempIdx, setTempIdx]             = useState(0)
-  const [jornadas, setJornadas]           = useState([])
-  const [jornadaActual, setJornadaActual] = useState(null)
-  const [partidos, setPartidos]           = useState([])
-  const [loadingTemp, setLoadingTemp]     = useState(true)
-  const [loadingJorn, setLoadingJorn]     = useState(false)
-  const [loadingPart, setLoadingPart]     = useState(false)
-  const [error, setError]                 = useState(null)
-
-  const equipo    = EQUIPOS[equipoIdx]
-  const temporada = temporadas[tempIdx]
-
-  // 1. Cargar temporadas al cambiar de equipo
-  useEffect(() => {
-    setLoadingTemp(true)
-    setTemporadas([])
-    setTempIdx(0)
-    setJornadas([])
-    setPartidos([])
-    setError(null)
-    fetch(API({ tipo: 'temporadas', codequipo: equipo.codEquipo }))
-      .then(r => r.json())
-      .then(data => {
-        const list = data.temporadas ?? []
-        setTemporadas(list)
-        setTempIdx(0)
-        setLoadingTemp(false)
-      })
-      .catch(() => { setError('No se pudo conectar con la FFCV'); setLoadingTemp(false) })
-  }, [equipo.codEquipo])
-
-  // 2. Cargar jornadas al cambiar de temporada
-  useEffect(() => {
-    if (!temporada?.codGrupo) return
-    setLoadingJorn(true)
-    setJornadas([])
-    setPartidos([])
-    setError(null)
-    fetch(API({ tipo: 'jornadas', cod_grupo: temporada.codGrupo }))
-      .then(r => r.json())
-      .then(data => {
-        const list = data.jornadas ?? []
-        setJornadas(list)
-        const hoy = new Date()
-        // Buscar primera jornada futura (próximo partido) o la última pasada
-        const futura = list.find(j => {
-          const [d, m, a] = (j.fecha_jornada ?? '').split('-')
-          return new Date(`${a}-${m}-${d}`) >= hoy
-        })
-        const pasadas = list.filter(j => {
-          const [d, m, a] = (j.fecha_jornada ?? '').split('-')
-          return new Date(`${a}-${m}-${d}`) < hoy
-        })
-        setJornadaActual(futura ?? pasadas[pasadas.length - 1] ?? list[list.length - 1] ?? null)
-        setLoadingJorn(false)
-      })
-      .catch(() => { setError('No se pudieron cargar las jornadas'); setLoadingJorn(false) })
-  }, [temporada?.codGrupo])
-
-  // 3. Cargar partidos al cambiar de jornada
-  const fetchPartidos = useCallback((temp, jornada) => {
-    if (!temp || !jornada) return
-    setLoadingPart(true)
-    setError(null)
-    fetch(API({
-      tipo:               'partidos',
-      cod_temporada:      temp.codTemporada,
-      cod_competicion:    temp.codCompeticion,
-      cod_grupo:          temp.codGrupo,
-      cod_jornada:        jornada.codjornada,
-      grupo_nombre:       temp.grupoNombre,
-      competicion_nombre: temp.competicion,
-    }))
-      .then(r => r.json())
-      .then(data => { setPartidos(data.partidos ?? []); setLoadingPart(false) })
-      .catch(() => { setError('No se pudieron cargar los partidos'); setLoadingPart(false) })
-  }, [])
-
-  useEffect(() => {
-    if (jornadaActual && temporada) fetchPartidos(temporada, jornadaActual)
-  }, [jornadaActual, temporada, fetchPartidos])
-
-  const jornadaIdx = jornadas.indexOf(jornadaActual)
-  const loading    = loadingTemp || loadingJorn || loadingPart
-
-  const miPartido     = partidos.find(isSporttimeMatch)
-  const otrosPartidos = partidos.filter(p => !isSporttimeMatch(p))
-
+  const { ligas, partidos, loading } = useCompeticiones()
+  const [ligaId, setLigaId]       = useState(null)
+  const [jornadaSel, setJornadaSel] = useState(null)
   const [modalPartido, setModalPartido] = useState(null)
+
+  const liga = ligas.find(l => l.id === ligaId) ?? ligas[0]
+  const deLiga = partidos.filter(p => p.ligaId === liga?.id)
+  const jornadas = [...new Set(deLiga.map(p => p.jornada))].sort((a, b) => a - b)
+
+  // Default to the first jornada with a match still to be played, else the latest one
+  const porDefecto = deLiga.find(p => !jugado(p))?.jornada ?? jornadas[jornadas.length - 1]
+  const jornada = jornadas.includes(jornadaSel) ? jornadaSel : porDefecto
+  const jornadaIdx = jornadas.indexOf(jornada)
+
+  const deJornada     = deLiga.filter(p => p.jornada === jornada)
+  const miPartido     = deJornada.find(p => ladoSporttime(p))
+  const otrosPartidos = deJornada.filter(p => p !== miPartido)
+  const fechaJornada  = deJornada.map(p => p.fecha).filter(Boolean).sort()[0]
+
+  const cambiarLiga = (id) => { setLigaId(id); setJornadaSel(null) }
 
   return (
     <main className={styles.page}>
@@ -132,17 +33,17 @@ export default function CalendarioPage() {
       {/* ── Hero ── */}
       <div className={styles.hero}>
         <div className={`container ${styles.heroInner}`}>
-          <span className={styles.heroSup}>Temporada {temporada?.temporada ?? '—'}</span>
+          <span className={styles.heroSup}>Temporada {liga?.temporada ?? '—'}</span>
           <h1 className={styles.heroTitle}>Calendario</h1>
-          <p className={styles.heroComp}>{temporada?.competicion ?? '—'}</p>
+          <p className={styles.heroComp}>{liga?.competicion ?? ''}</p>
           <div className={styles.tabs}>
-            {EQUIPOS.map((eq, i) => (
+            {ligas.map(l => (
               <button
-                key={eq.codEquipo}
-                className={`${styles.tab} ${i === equipoIdx ? styles.tabActive : ''}`}
-                onClick={() => setEquipoIdx(i)}
+                key={l.id}
+                className={`${styles.tab} ${l.id === liga?.id ? styles.tabActive : ''}`}
+                onClick={() => cambiarLiga(l.id)}
               >
-                {eq.nombre}
+                {l.nombre}
               </button>
             ))}
           </div>
@@ -152,58 +53,40 @@ export default function CalendarioPage() {
       {/* ── Body ── */}
       <div className={`container ${styles.body}`}>
 
-        {/* Selector temporada */}
-        {temporadas.length > 1 && (
-          <div className={styles.tempRow}>
-            <span className={styles.tempLabel}>Temporada</span>
-            <div className={styles.tempBtns}>
-              {temporadas.map((t, i) => (
-                <button
-                  key={t.codGrupo}
-                  className={`${styles.tempBtn} ${i === tempIdx ? styles.tempBtnActive : ''}`}
-                  onClick={() => setTempIdx(i)}
-                >
-                  {t.temporada}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Selector jornada */}
-        {!loadingJorn && jornadas.length > 0 && (
+        {jornadas.length > 0 && (
           <div className={styles.jornadaCard}>
             <button
               className={styles.jornadaBtn}
               disabled={jornadaIdx <= 0}
-              onClick={() => setJornadaActual(jornadas[jornadaIdx - 1])}
+              onClick={() => setJornadaSel(jornadas[jornadaIdx - 1])}
+              aria-label="Jornada anterior"
             >‹</button>
             <div className={styles.jornadaInfo}>
-              <span className={styles.jornadaNum}>Jornada {jornadaActual?.codjornada}</span>
-              <span className={styles.jornadaFecha}>{jornadaActual?.fecha_jornada}</span>
+              <span className={styles.jornadaNum}>Jornada {jornada}</span>
+              {fechaJornada && <span className={styles.jornadaFecha}>{partesFecha(fechaJornada).larga}</span>}
             </div>
             <button
               className={styles.jornadaBtn}
               disabled={jornadaIdx >= jornadas.length - 1}
-              onClick={() => setJornadaActual(jornadas[jornadaIdx + 1])}
+              onClick={() => setJornadaSel(jornadas[jornadaIdx + 1])}
+              aria-label="Jornada siguiente"
             >›</button>
           </div>
         )}
 
-        {/* Estados */}
-        {error && <p className={styles.errorMsg}>{error}</p>}
-        {loading && !error && (
+        {loading && (
           <div className={styles.loading}>
             <div className={styles.spinner} />
-            <span>Cargando datos de la FFCV…</span>
+            <span>Cargando calendario…</span>
           </div>
         )}
 
-        {/* Partidos */}
-        {!loading && !error && (
-          <div className={styles.matchList}>
+        {!loading && jornadas.length === 0 && (
+          <p className={styles.emptyMsg}>Aún no hay partidos publicados para este equipo.</p>
+        )}
 
-            {/* Nuestro partido — destacado */}
+        {!loading && jornadas.length > 0 && (
+          <div className={styles.matchList}>
             {miPartido && (
               <div className={styles.matchFeatured}>
                 <span className={styles.featuredLabel}>Nuestro partido</span>
@@ -211,54 +94,44 @@ export default function CalendarioPage() {
               </div>
             )}
 
-            {/* Resto de partidos de la jornada */}
             {otrosPartidos.length > 0 && (
               <div className={styles.otrosWrap}>
                 <p className={styles.otrosTitle}>Resto de la jornada</p>
                 <div className={styles.otrosGrid}>
-                  {otrosPartidos.map((p, i) => (
-                    <MatchCard key={i} partido={p} onOpen={() => setModalPartido(p)} />
-                  ))}
+                  {otrosPartidos.map(p => <MatchCard key={p.id} partido={p} />)}
                 </div>
               </div>
             )}
-
-            {partidos.length === 0 && jornadas.length > 0 && (
-              <p className={styles.emptyMsg}>No hay partidos para esta jornada.</p>
-            )}
           </div>
         )}
-
-        <p className={styles.fuente}>
-          Datos en directo de la <a href="https://ffcv.es" target="_blank" rel="noreferrer">FFCV</a>
-        </p>
       </div>
     </main>
   )
 }
 
 function MatchCard({ partido: p, featured = false, onOpen }) {
-  const jugado = !!p.resultado
+  const hecho = jugado(p)
+  const clickable = !!onOpen
   return (
     <div
-      className={`${styles.matchCard} ${featured ? styles.matchCardFeatured : ''} ${styles.matchCardClickable}`}
+      className={`${styles.matchCard} ${featured ? styles.matchCardFeatured : ''} ${clickable ? styles.matchCardClickable : ''}`}
       onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      onKeyDown={e => e.key === 'Enter' && onOpen?.()}
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      onKeyDown={clickable ? e => e.key === 'Enter' && onOpen() : undefined}
     >
       <div className={styles.matchTeams}>
         <div className={`${styles.team} ${styles.teamHome}`}>
           <span className={`${styles.teamAvatar} ${featured ? styles.teamAvatarFeatured : ''}`}>
             {p.local.charAt(0)}
           </span>
-          <span className={styles.teamName}>{p.local}</span>
+          <span className={styles.teamName}>{nombreVisible(p.local)}</span>
         </div>
 
         <div className={styles.matchCenter}>
-          {jugado ? (
+          {hecho ? (
             <span className={`${styles.score} ${featured ? styles.scoreFeatured : ''}`}>
-              {p.resultado}
+              {p.golesLocal} - {p.golesVisitante}
             </span>
           ) : (
             <div className={styles.vsWrap}>
@@ -272,15 +145,16 @@ function MatchCard({ partido: p, featured = false, onOpen }) {
           <span className={`${styles.teamAvatar} ${featured ? styles.teamAvatarFeatured : ''}`}>
             {p.visitante.charAt(0)}
           </span>
-          <span className={styles.teamName}>{p.visitante}</span>
+          <span className={styles.teamName}>{nombreVisible(p.visitante)}</span>
         </div>
       </div>
 
       <div className={styles.matchMeta}>
-        {p.fecha && <span className={styles.metaItem}>📅 {formatFecha(p.fecha)}{p.hora && !jugado ? ` · ${p.hora}` : ''}</span>}
+        {p.fecha && <span className={styles.metaItem}>📅 {partesFecha(p.fecha).larga}{p.hora && !hecho ? ` · ${p.hora}` : ''}</span>}
         {p.campo && <span className={styles.metaItem}>📍 {p.campo}</span>}
-        {jugado && <span className={`${styles.badge} ${styles.badgeJugado}`}>Jugado</span>}
-        {!jugado && p.fecha && <span className={`${styles.badge} ${styles.badgePendiente}`}>Pendiente</span>}
+        <span className={`${styles.badge} ${hecho ? styles.badgeJugado : styles.badgePendiente}`}>
+          {hecho ? 'Jugado' : 'Pendiente'}
+        </span>
       </div>
     </div>
   )

@@ -1,12 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
+import { useEquipos } from '../context/EquiposContext'
+import { esSporttime, nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
 import styles from './PartidoModal.module.css'
 
-const API = (params) => '/api/ffcv?' + new URLSearchParams(params).toString()
-
-const SPORTTIME_CODES = new Set(['900768378','901124018','28409029','29887551','901135309'])
-
-function TeamLogo({ cod, nombre, size = 64 }) {
-  const isSporttime = SPORTTIME_CODES.has(cod)
+function TeamLogo({ nombre, size = 60 }) {
   const initials = (nombre || '?')
     .split(' ')
     .filter(w => w.length > 2 && !/^(C\.?F\.?|FC|CF|SD|UD|CD|CE|RCD|AFC|SC)$/i.test(w))
@@ -16,7 +13,7 @@ function TeamLogo({ cod, nombre, size = 64 }) {
 
   return (
     <span
-      className={`${styles.teamLogoFallback} ${isSporttime ? styles.teamLogoSporttime : ''}`}
+      className={`${styles.teamLogoFallback} ${esSporttime(nombre) ? styles.teamLogoSporttime : ''}`}
       style={{ width: size, height: size, fontSize: size * 0.32 }}
     >
       {initials}
@@ -24,62 +21,33 @@ function TeamLogo({ cod, nombre, size = 64 }) {
   )
 }
 
-function PlayerPhoto({ foto, nombre }) {
-  const [err, setErr] = useState(false)
-  if (foto && !err) {
-    return (
-      <img
-        src={foto}
-        alt={nombre}
-        className={styles.playerPhoto}
-        onError={() => setErr(true)}
-      />
-    )
-  }
-  return (
-    <span className={styles.playerPhotoFallback}>
-      {(nombre || '?').charAt(0).toUpperCase()}
-    </span>
-  )
-}
-
-export default function PartidoModal({ partido, onClose }) {
-  const [data, setData]       = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState(null)
-
-  useEffect(() => {
-    if (!partido?.codActa) return
-    setLoading(true)
-    setError(null)
-    fetch(API({ tipo: 'ficha', cod_partido: partido.codActa }))
-      .then(r => r.json())
-      .then(d => { setData(d); setLoading(false) })
-      .catch(() => { setError('No se pudo cargar la ficha'); setLoading(false) })
-  }, [partido?.codActa])
+export default function PartidoModal({ partido: p, onClose }) {
+  const { jugadoras } = useEquipos()
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [])
 
-  const info     = data?.info
-  const jugLocal = data?.jugLocal  ?? []
-  const jugVisit = data?.jugVisit  ?? []
-  const goles    = data?.goles     ?? []
+  const porId = new Map(Object.values(jugadoras).flat().map(j => [j.id, j]))
+  const lado  = ladoSporttime(p)
+  const hecho = jugado(p)
 
-  const nombreLocal = info?.local     || partido?.local     || ''
-  const nombreVisit = info?.visitante || partido?.visitante || ''
-  const resultado   = info?.resultado || partido?.resultado || null
-  const codLocalFinal = info?.codLocal || partido?.codLocal || ''
-  const codVisitFinal = info?.codVisit || partido?.codVisit || ''
+  const goleadoras = [...(p.goleadoras ?? [])].sort((a, b) => (a.minuto ?? 999) - (b.minuto ?? 999))
+  const golesPorJugadora = {}
+  for (const g of goleadoras) golesPorJugadora[g.jugadoraId] = (golesPorJugadora[g.jugadoraId] ?? 0) + 1
 
-  const golesLocal = goles.filter(g => g.equipo === 'local')
-  const golesVisit = goles.filter(g => g.equipo === 'visitante')
+  const convocadas = (p.convocadas ?? [])
+    .map(id => porId.get(id))
+    .filter(Boolean)
+    .sort((a, b) => (a.number ?? 99) - (b.number ?? 99))
 
-  // Match a goleadora to her goals count for badge display
-  const golesMap = {}
-  goles.forEach(g => { golesMap[g.jugador] = (golesMap[g.jugador] || 0) + 1 })
+  const golesCol = goleadoras.map((g, i) => (
+    <div key={i} className={`${styles.golItem} ${lado === 'visitante' ? styles.golItemRight : ''}`}>
+      <span className={styles.golMin}>{g.minuto != null ? `${g.minuto}'` : '—'}</span>
+      <span className={styles.golName}>{porId.get(g.jugadoraId)?.name ?? 'Jugadora'}</span>
+    </div>
+  ))
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -91,88 +59,56 @@ export default function PartidoModal({ partido, onClose }) {
 
           <div className={styles.matchup}>
             <div className={styles.teamSide}>
-              <TeamLogo cod={codLocalFinal} nombre={nombreLocal} size={60} />
-              <span className={styles.teamNameH}>{nombreLocal}</span>
+              <TeamLogo nombre={p.local} />
+              <span className={styles.teamNameH}>{nombreVisible(p.local)}</span>
             </div>
 
             <div className={styles.scoreBlock}>
-              {resultado
-                ? <span className={styles.scoreText}>{resultado}</span>
+              {hecho
+                ? <span className={styles.scoreText}>{p.golesLocal} - {p.golesVisitante}</span>
                 : <span className={styles.vsTxt}>vs</span>
               }
-              {(info?.fecha || partido?.fecha) && (
-                <span className={styles.matchDate}>{info?.fecha || partido?.fecha}</span>
-              )}
+              <span className={styles.matchDate}>
+                {partesFecha(p.fecha).larga}{p.hora ? ` · ${p.hora}` : ''}
+              </span>
             </div>
 
             <div className={styles.teamSide}>
-              <TeamLogo cod={codVisitFinal} nombre={nombreVisit} size={60} />
-              <span className={styles.teamNameH}>{nombreVisit}</span>
+              <TeamLogo nombre={p.visitante} />
+              <span className={styles.teamNameH}>{nombreVisible(p.visitante)}</span>
             </div>
           </div>
 
-          {(info?.campo || partido?.campo) && (
-            <p className={styles.campo}>📍 {info?.campo || partido?.campo}</p>
-          )}
+          {p.campo && <p className={styles.campo}>📍 {p.campo}</p>}
         </div>
 
         {/* ── Body ── */}
         <div className={styles.body}>
-          {loading && (
-            <div className={styles.loading}>
-              <div className={styles.spinner} />
-              <span>Cargando ficha…</span>
-            </div>
+          {goleadoras.length > 0 && (
+            <section className={styles.section}>
+              <h3 className={styles.sectionTitle}>⚽ Goles de Sporttime</h3>
+              <div className={styles.golesRow}>
+                <div className={styles.golesCol}>{lado === 'local' && golesCol}</div>
+                <div className={`${styles.golesCol} ${styles.golesColRight}`}>{lado === 'visitante' && golesCol}</div>
+              </div>
+            </section>
           )}
 
-          {error && <p className={styles.errorMsg}>{error}</p>}
+          {convocadas.length > 0 && (
+            <section className={styles.section}>
+              <h3 className={styles.sectionTitle}>Convocadas</h3>
+              <div className={styles.squad}>
+                {convocadas.map(j => (
+                  <PlayerRow key={j.id} j={j} goles={golesPorJugadora[j.id] ?? 0} portera={j.id === p.porteraId} />
+                ))}
+              </div>
+            </section>
+          )}
 
-          {!loading && !error && (
-            <>
-              {/* Goles */}
-              {goles.length > 0 && (
-                <section className={styles.section}>
-                  <h3 className={styles.sectionTitle}>⚽ Goles</h3>
-                  <div className={styles.golesRow}>
-                    <div className={styles.golesCol}>
-                      {golesLocal.map((g, i) => (
-                        <div key={i} className={styles.golItem}>
-                          <span className={styles.golMin}>{g.minuto}'</span>
-                          <span className={styles.golName}>{g.jugador}{g.propia ? ' (pp)' : ''}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className={`${styles.golesCol} ${styles.golesColRight}`}>
-                      {golesVisit.map((g, i) => (
-                        <div key={i} className={`${styles.golItem} ${styles.golItemRight}`}>
-                          <span className={styles.golName}>{g.jugador}{g.propia ? ' (pp)' : ''}</span>
-                          <span className={styles.golMin}>{g.minuto}'</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              )}
-
-              {/* Convocadas */}
-              {(jugLocal.length > 0 || jugVisit.length > 0) && (
-                <section className={styles.section}>
-                  <h3 className={styles.sectionTitle}>Convocadas</h3>
-                  <div className={styles.squadsGrid}>
-                    <PlayerList nombre={nombreLocal} jugadores={jugLocal} golesMap={golesMap} />
-                    <PlayerList nombre={nombreVisit} jugadores={jugVisit} golesMap={golesMap} />
-                  </div>
-                </section>
-              )}
-
-              {jugLocal.length === 0 && jugVisit.length === 0 && goles.length === 0 && (
-                <p className={styles.emptyMsg}>
-                  {partido?.resultado
-                    ? 'La federación no ha publicado la ficha detallada de este partido.'
-                    : 'Este partido aún no se ha jugado.'}
-                </p>
-              )}
-            </>
+          {goleadoras.length === 0 && convocadas.length === 0 && (
+            <p className={styles.emptyMsg}>
+              {hecho ? 'Todavía no se han publicado los detalles de este partido.' : 'Este partido aún no se ha jugado.'}
+            </p>
           )}
         </div>
       </div>
@@ -180,42 +116,17 @@ export default function PartidoModal({ partido, onClose }) {
   )
 }
 
-function PlayerList({ nombre, jugadores, golesMap }) {
-  const titulares = jugadores.filter(j => j.titular)
-  const suplentes = jugadores.filter(j => !j.titular)
-
-  return (
-    <div className={styles.squad}>
-      <h4 className={styles.squadName}>{nombre}</h4>
-      {titulares.length > 0 && (
-        <>
-          <p className={styles.squadSub}>Titulares</p>
-          {titulares.map((j, i) => <PlayerRow key={i} j={j} goles={golesMap[j.nombre] ?? 0} />)}
-        </>
-      )}
-      {suplentes.length > 0 && (
-        <>
-          <p className={styles.squadSub}>Suplentes</p>
-          {suplentes.map((j, i) => <PlayerRow key={i} j={j} goles={golesMap[j.nombre] ?? 0} />)}
-        </>
-      )}
-      {jugadores.length === 0 && <p className={styles.noPlayers}>Sin datos</p>}
-    </div>
-  )
-}
-
-function PlayerRow({ j, goles }) {
+function PlayerRow({ j, goles, portera }) {
   return (
     <div className={styles.playerRow}>
-      <PlayerPhoto foto={j.foto} nombre={j.nombre} />
-      <span className={styles.dorsal}>{j.dorsal || '—'}</span>
+      {j.photo
+        ? <img src={j.photo} alt={j.name} className={styles.playerPhoto} />
+        : <span className={styles.playerPhotoFallback}>{j.name.charAt(0).toUpperCase()}</span>
+      }
+      <span className={styles.dorsal}>{j.number || '—'}</span>
       <div className={styles.playerInfo}>
-        <span className={styles.playerName}>{j.nombre}</span>
-        {(j.capitan || j.portero) && (
-          <span className={styles.playerPos}>
-            {j.capitan ? '(C) ' : ''}{j.portero ? 'Portera' : j.posicion}
-          </span>
-        )}
+        <span className={styles.playerName}>{j.name}</span>
+        <span className={styles.playerPos}>{portera ? 'Portera del partido' : j.position}</span>
       </div>
       <span className={styles.playerBadges}>
         {goles > 0 && <span title={`${goles} gol${goles > 1 ? 'es' : ''}`}>{'⚽'.repeat(Math.min(goles, 3))}</span>}

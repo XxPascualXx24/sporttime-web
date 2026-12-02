@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useHistoriaPage } from '../context/HistoriaPageContext'
-import { useTopGoleadoras } from '../hooks/useLiveStats'
+import { useEquipos } from '../context/EquiposContext'
+import { useCompeticiones } from '../context/CompeticionesContext'
+import { statsPorJugadora } from '../utils/competicion'
 import styles from './Historia.module.css'
 
 /* Datos por defecto — se muestran si Firestore aún no tiene contenido */
@@ -55,7 +57,22 @@ const CRON_PAGE_SIZE = 4
 
 export default function Historia() {
   const { capitulos, cronologia, palmares } = useHistoriaPage()
-  const { top: goleadoras, temporadas: temporadasGoleadoras, loading: loadingGoleadoras } = useTopGoleadoras(10)
+  const { equipos, jugadoras } = useEquipos()
+  const { partidos, loading: loadingGoleadoras } = useCompeticiones()
+
+  // All-time goals: previous seasons + this season before matches were registered + registered matches
+  const stats = statsPorJugadora(partidos)
+  const equipoNombre = Object.fromEntries(equipos.map(e => [e.id, e.name]))
+  const goleadoras = Object.values(jugadoras).flat()
+    .map(j => ({
+      id: j.id,
+      nombre: j.name,
+      equipo: equipoNombre[j.equipoId],
+      goles: (j.goles ?? 0) + (j.golesTemp ?? 0) + (stats.get(j.id)?.goles ?? 0),
+    }))
+    .filter(g => g.goles > 0)
+    .sort((a, b) => b.goles - a.goles || a.nombre.localeCompare(b.nombre))
+    .slice(0, 10)
   const [capIdx, setCapIdx]     = useState(0)
   const [tab, setTab]           = useState('cronologia')
   const [cronPage, setCronPage] = useState(0)
@@ -175,30 +192,23 @@ export default function Historia() {
           {tab === 'goleadoras' && (
             <div className={styles.goleadoras}>
               {loadingGoleadoras && (
-                <p className={styles.goleadorasMsg}>Cargando datos en directo de la FFCV…</p>
+                <p className={styles.goleadorasMsg}>Cargando goleadoras…</p>
               )}
               {!loadingGoleadoras && goleadoras.length === 0 && (
                 <p className={styles.goleadorasMsg}>
-                  Aún no hay datos disponibles. Vincula los equipos con su código FFCV desde el panel admin para ver la clasificación de goleadoras.
+                  Todavía no hay goles registrados. Aparecerán aquí en cuanto se anoten las goleadoras de los partidos.
                 </p>
               )}
               {!loadingGoleadoras && goleadoras.length > 0 && (
                 <>
-                  {temporadasGoleadoras.length > 0 && (
-                    <p className={styles.goleadorasSub}>
-                      Goles totales · temporadas{' '}
-                      {temporadasGoleadoras.length > 1
-                        ? `${temporadasGoleadoras[temporadasGoleadoras.length - 1]} – ${temporadasGoleadoras[0]}`
-                        : temporadasGoleadoras[0]}
-                    </p>
-                  )}
+                  <p className={styles.goleadorasSub}>Goles totales en el club</p>
                   <table className={styles.table}>
                     <thead>
                       <tr><th>#</th><th>Jugadora</th><th>Equipo</th><th>Goles</th></tr>
                     </thead>
                     <tbody>
                       {goleadoras.map((g, i) => (
-                        <tr key={g.nombre}>
+                        <tr key={g.id}>
                           <td className={styles.pos}>{i + 1}</td>
                           <td className={styles.nombre}>{g.nombre}</td>
                           <td>{g.equipo ?? '—'}</td>

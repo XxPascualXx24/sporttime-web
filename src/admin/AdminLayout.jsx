@@ -5,6 +5,7 @@ import styles from './AdminLayout.module.css'
 const navItems = [
   { label: 'Panel',    to: '/admin/dashboard', icon: '⊞' },
   { label: 'Equipos',  to: '/admin/equipos',   icon: '👥' },
+  { label: 'Ligas y partidos', to: '/admin/competiciones', icon: '🏆' },
   { label: 'Noticias', to: '/admin/noticias',  icon: '📰' },
   { label: 'Historias', to: '/admin/historias', icon: '📖' },
   { label: 'Patrocinadores', to: '/admin/patrocinadores', icon: '🤝' },

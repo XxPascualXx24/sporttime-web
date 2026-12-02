@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { useEquipos } from '../context/EquiposContext'
-import { useLiveStats, matchLiveStats } from '../hooks/useLiveStats'
+import { useCompeticiones } from '../context/CompeticionesContext'
+import { statsPorJugadora } from '../utils/competicion'
 import styles from './EquipoDetalle.module.css'
 
 const sublinks = [
@@ -25,7 +26,8 @@ export default function EquipoDetalle() {
 
   const equipo  = equipos.find(e => e.id === id)
   const players = jugadoras[id] ?? []
-  const { jugadoras: liveJugadoras } = useLiveStats(equipo?.codEquipo)
+  const { partidos } = useCompeticiones()
+  const stats = statsPorJugadora(partidos)
 
   if (!equipo) {
     return (
@@ -52,10 +54,11 @@ export default function EquipoDetalle() {
   const renderCard = (p) => {
     const isPortera     = p.position?.toLowerCase().includes('portera')
     const isEntrenadora = p.position === 'Entrenadora'
-    const live = matchLiveStats(p.name, liveJugadoras)
-    const partidos       = live?.partidos       ?? p.partidosTemp       ?? p.partidos       ?? 0
-    const goles          = live?.goles          ?? p.golesTemp          ?? p.goles          ?? 0
-    const porteriasACero = live?.porteriasACero ?? p.porteriasACeroTemp ?? p.porteriasACero ?? 0
+    // Season stats: what was entered by hand before matches were registered + registered matches
+    const s = stats.get(p.id)
+    const partidosJugados = (p.partidosTemp ?? 0)       + (s?.partidos ?? 0)
+    const goles           = (p.golesTemp ?? 0)          + (s?.goles ?? 0)
+    const porteriasACero  = (p.porteriasACeroTemp ?? 0) + (s?.porteriasACero ?? 0)
     return p.photo ? (
       <div key={p.id} className={`${styles.card} ${styles.cardWithPhoto}`}>
         <div className={styles.photoArea}>
@@ -74,7 +77,7 @@ export default function EquipoDetalle() {
           <div className={styles.statsPanel}>
             <div className={styles.statCol}>
               <span className={styles.statLabel}>Partidos</span>
-              <span className={styles.statBig}>{partidos}</span>
+              <span className={styles.statBig}>{partidosJugados}</span>
             </div>
             <div className={styles.statCol}>
               <span className={styles.statLabel}>{isPortera ? 'Portería a cero' : 'Goles'}</span>

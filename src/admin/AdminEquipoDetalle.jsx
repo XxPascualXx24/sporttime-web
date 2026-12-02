@@ -26,7 +26,6 @@ export default function AdminEquipoDetalle() {
   const [editingId, setEditingId] = useState(null)
   const [editFields, setEditFields] = useState(emptyPlayer)
   const [editName, setEditName] = useState('')
-  const [editCod, setEditCod] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [newPlayerId, setNewPlayerId] = useState(() => doc(collection(db, 'jugadoras')).id)
 
@@ -65,12 +64,6 @@ export default function AdminEquipoDetalle() {
   const saveEditName = () => {
     if (editName.trim()) updateEquipo(id, { name: editName.trim() })
     setEditName('')
-  }
-
-  const startEditCod = () => setEditCod(equipo.codEquipo ?? '')
-  const saveEditCod = () => {
-    updateEquipo(id, { codEquipo: editCod.trim() })
-    setEditCod(null)
   }
 
   const handleDeletePlayer = (jid, name) => {
@@ -135,29 +128,6 @@ export default function AdminEquipoDetalle() {
             </div>
           )}
           <p className={styles.sub}>{players.length} jugadora{players.length !== 1 ? 's' : ''} en plantilla</p>
-
-          {editCod !== null ? (
-            <div className={styles.nameEdit}>
-              <input
-                className={styles.nameInput}
-                placeholder="Código de equipo FFCV (ej. 900768378)"
-                value={editCod}
-                onChange={e => setEditCod(e.target.value)}
-                autoFocus
-              />
-              <button className={styles.btnSave} onClick={saveEditCod}>Guardar</button>
-              <button className={styles.btnCancel} onClick={() => setEditCod(null)}>Cancelar</button>
-            </div>
-          ) : (
-            <div className={styles.nameRow}>
-              <p className={styles.sub}>
-                Código FFCV: {equipo.codEquipo || <em>sin vincular</em>}
-              </p>
-              <button className={styles.editNameBtn} onClick={startEditCod}>
-                {equipo.codEquipo ? 'Editar código' : 'Vincular con FFCV'}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -223,6 +193,7 @@ export default function AdminEquipoDetalle() {
 
                     <div className={styles.statsSection}>
                       <p className={styles.statsTitle}>Estadísticas</p>
+                      <p className={styles.statsHint}>Los partidos que se registren en "Ligas y partidos" se suman solos. Aquí solo hace falta poner lo anterior.</p>
                       <label className={styles.label} style={{ maxWidth: 160 }}>
                         Temporada
                         <input className={styles.input} type="text" placeholder="2025/2026"
@@ -230,7 +201,7 @@ export default function AdminEquipoDetalle() {
                       </label>
                       <div className={styles.statsGrid}>
                         <div className={styles.statsCol}>
-                          <span className={styles.statsColHead}>Totales</span>
+                          <span className={styles.statsColHead}>Temporadas anteriores</span>
                           <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={editFields.partidos} onChange={e => setEditField('partidos', e.target.value)} /></label>
                           {editFields.position === 'Portera'
                             ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={editFields.porteriasACero} onChange={e => setEditField('porteriasACero', e.target.value)} /></label>
@@ -239,7 +210,7 @@ export default function AdminEquipoDetalle() {
                           <label className={styles.label}>Asistencias<input className={styles.input} type="number" min="0" value={editFields.asistencias} onChange={e => setEditField('asistencias', e.target.value)} /></label>
                         </div>
                         <div className={styles.statsCol}>
-                          <span className={styles.statsColHead}>Esta temporada</span>
+                          <span className={styles.statsColHead}>Esta temporada, sin partidos registrados</span>
                           <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={editFields.partidosTemp} onChange={e => setEditField('partidosTemp', e.target.value)} /></label>
                           {editFields.position === 'Portera'
                             ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={editFields.porteriasACeroTemp} onChange={e => setEditField('porteriasACeroTemp', e.target.value)} /></label>
@@ -293,6 +264,7 @@ export default function AdminEquipoDetalle() {
 
               <div className={styles.statsSection}>
                 <p className={styles.statsTitle}>Estadísticas</p>
+                <p className={styles.statsHint}>Los partidos que se registren en "Ligas y partidos" se suman solos. Aquí solo hace falta poner lo anterior.</p>
                 <label className={styles.label} style={{ maxWidth: 160 }}>
                   Temporada
                   <input className={styles.input} type="text" placeholder="2025/2026"
@@ -300,7 +272,7 @@ export default function AdminEquipoDetalle() {
                 </label>
                 <div className={styles.statsGrid}>
                   <div className={styles.statsCol}>
-                    <span className={styles.statsColHead}>Totales</span>
+                    <span className={styles.statsColHead}>Temporadas anteriores</span>
                     <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={form.partidos} onChange={e => setField('partidos', e.target.value)} /></label>
                     {form.position === 'Portera'
                       ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={form.porteriasACero} onChange={e => setField('porteriasACero', e.target.value)} /></label>
@@ -309,7 +281,7 @@ export default function AdminEquipoDetalle() {
                     <label className={styles.label}>Asistencias<input className={styles.input} type="number" min="0" value={form.asistencias} onChange={e => setField('asistencias', e.target.value)} /></label>
                   </div>
                   <div className={styles.statsCol}>
-                    <span className={styles.statsColHead}>Esta temporada</span>
+                    <span className={styles.statsColHead}>Esta temporada, sin partidos registrados</span>
                     <label className={styles.label}>Partidos<input className={styles.input} type="number" min="0" value={form.partidosTemp} onChange={e => setField('partidosTemp', e.target.value)} /></label>
                     {form.position === 'Portera'
                       ? <label className={styles.label}>Porterías a cero<input className={styles.input} type="number" min="0" value={form.porteriasACeroTemp} onChange={e => setField('porteriasACeroTemp', e.target.value)} /></label>

@@ -83,46 +83,6 @@
   padding-bottom: 80px;
 }
 
-/* ── Temporada selector ── */
-.tempRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.tempLabel {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  flex-shrink: 0;
-}
-
-.tempBtns {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.tempBtn {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: #fff;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.15s;
-}
-.tempBtn:hover { border-color: var(--pink); color: var(--pink); }
-.tempBtnActive { background: var(--dark); border-color: var(--dark); color: #fff; }
-.tempBtnActive:hover { color: #fff; border-color: var(--dark); }
-
 /* ── Jornada card ── */
 .jornadaCard {
   display: flex;
@@ -425,30 +385,12 @@
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
-
-.errorMsg {
-  padding: 40px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .emptyMsg {
   text-align: center;
   color: var(--muted);
   font-size: 14px;
   padding: 40px;
 }
-
-/* ── Source ── */
-.fuente {
-  margin-top: 16px;
-  text-align: right;
-  font-size: 12px;
-  color: var(--muted);
-}
-.fuente a { color: var(--pink); text-decoration: none; }
-.fuente a:hover { text-decoration: underline; }
 
 /* ── Responsive ── */
 @media (max-width: 860px) {

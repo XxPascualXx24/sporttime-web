@@ -16,6 +16,8 @@ service cloud.firestore {
     match /historiaCronologia/{id} { allow read: if true; allow write: if isAdmin(); }
     match /historiaPalmares/{id}   { allow read: if true; allow write: if isAdmin(); }
     match /config/{id}             { allow read: if true; allow write: if isAdmin(); }
+    match /ligas/{id}              { allow read: if true; allow write: if isAdmin(); }
+    match /partidos/{id}           { allow read: if true; allow write: if isAdmin(); }
 
     // Noticias: los borradores solo los ve el admin, lo publicado es público.
     match /noticias/{id} {

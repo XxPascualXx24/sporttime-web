@@ -1,0 +1,878 @@
+[
+  {
+    "id": "primer-equipo",
+    "nombre": "Primer Equipo",
+    "equipoId": "primer-equipo-mqlcvbir",
+    "orden": 1,
+    "competicion": "2ª Regional Valenta - Grup - 1",
+    "temporada": "2026-2027",
+    "baseJornada": 7,
+    "baseFecha": "2026-11-29",
+    "equipos": [
+      {
+        "nombre": "C.D. Amazonas Cóndor 'A'",
+        "base": {
+          "pts": 19,
+          "pj": 7,
+          "g": 6,
+          "e": 1,
+          "p": 0,
+          "gf": 26,
+          "gc": 5
+        }
+      },
+      {
+        "nombre": "Vinaròs C.F",
+        "base": {
+          "pts": 18,
+          "pj": 6,
+          "g": 6,
+          "e": 0,
+          "p": 0,
+          "gf": 26,
+          "gc": 3
+        }
+      },
+      {
+        "nombre": "Moncofa F.C.",
+        "base": {
+          "pts": 15,
+          "pj": 6,
+          "g": 5,
+          "e": 0,
+          "p": 1,
+          "gf": 25,
+          "gc": 4
+        }
+      },
+      {
+        "nombre": "Tavernes Blanques C.F. 'C'",
+        "base": {
+          "pts": 13,
+          "pj": 7,
+          "g": 4,
+          "e": 1,
+          "p": 2,
+          "gf": 22,
+          "gc": 16
+        }
+      },
+      {
+        "nombre": "Sp. Benimaclet C.F. 'A'",
+        "base": {
+          "pts": 12,
+          "pj": 6,
+          "g": 4,
+          "e": 0,
+          "p": 2,
+          "gf": 29,
+          "gc": 7
+        }
+      },
+      {
+        "nombre": "Museros C.F. 'A'",
+        "base": {
+          "pts": 12,
+          "pj": 7,
+          "g": 4,
+          "e": 0,
+          "p": 3,
+          "gf": 17,
+          "gc": 11
+        }
+      },
+      {
+        "nombre": "C.F. Femení Cabanyal",
+        "base": {
+          "pts": 11,
+          "pj": 7,
+          "g": 3,
+          "e": 2,
+          "p": 2,
+          "gf": 17,
+          "gc": 16
+        }
+      },
+      {
+        "nombre": "Sporttime Femení Vila-real C.F.",
+        "base": {
+          "pts": 10,
+          "pj": 7,
+          "g": 3,
+          "e": 1,
+          "p": 3,
+          "gf": 19,
+          "gc": 13
+        }
+      },
+      {
+        "nombre": "C.F. At. Gilet 'A'",
+        "base": {
+          "pts": 9,
+          "pj": 6,
+          "g": 3,
+          "e": 0,
+          "p": 3,
+          "gf": 11,
+          "gc": 12
+        }
+      },
+      {
+        "nombre": "C.E. Vila D'Onda",
+        "base": {
+          "pts": 8,
+          "pj": 7,
+          "g": 2,
+          "e": 2,
+          "p": 3,
+          "gf": 8,
+          "gc": 16
+        }
+      },
+      {
+        "nombre": "Torrefiel Ath. C.E. 'A'",
+        "base": {
+          "pts": 7,
+          "pj": 6,
+          "g": 2,
+          "e": 1,
+          "p": 3,
+          "gf": 13,
+          "gc": 19
+        }
+      },
+      {
+        "nombre": "C.D. Serranos Valencia",
+        "base": {
+          "pts": 5,
+          "pj": 6,
+          "g": 1,
+          "e": 2,
+          "p": 3,
+          "gf": 9,
+          "gc": 14
+        }
+      },
+      {
+        "nombre": "Godella C.F. 'A'",
+        "base": {
+          "pts": 3,
+          "pj": 7,
+          "g": 1,
+          "e": 0,
+          "p": 6,
+          "gf": 4,
+          "gc": 29
+        }
+      },
+      {
+        "nombre": "Estivella C.F.",
+        "base": {
+          "pts": 0,
+          "pj": 6,
+          "g": 0,
+          "e": 0,
+          "p": 6,
+          "gf": 3,
+          "gc": 32
+        }
+      },
+      {
+        "nombre": "Biensa C.F. 'A'",
+        "base": {
+          "pts": 0,
+          "pj": 7,
+          "g": 0,
+          "e": 0,
+          "p": 7,
+          "gf": 10,
+          "gc": 42
+        }
+      }
+    ]
+  },
+  {
+    "id": "juvenil",
+    "nombre": "Juvenil",
+    "equipoId": "juvenil-mqlcrfdt",
+    "orden": 2,
+    "competicion": "Lliga Juvenil Caixa Popular Valenta - Grup - 1",
+    "temporada": "2026-2027",
+    "baseJornada": 7,
+    "baseFecha": "2026-11-29",
+    "equipos": [
+      {
+        "nombre": "C.D. Soneja 'A'",
+        "base": {
+          "pts": 19,
+          "pj": 7,
+          "g": 6,
+          "e": 1,
+          "p": 0,
+          "gf": 32,
+          "gc": 5
+        }
+      },
+      {
+        "nombre": "C.D. Onda 'A'",
+        "base": {
+          "pts": 18,
+          "pj": 6,
+          "g": 6,
+          "e": 0,
+          "p": 0,
+          "gf": 36,
+          "gc": 4
+        }
+      },
+      {
+        "nombre": "U.D. Vall de Uxó 'A'",
+        "base": {
+          "pts": 16,
+          "pj": 6,
+          "g": 5,
+          "e": 1,
+          "p": 0,
+          "gf": 36,
+          "gc": 1
+        }
+      },
+      {
+        "nombre": "C.D. Castellón S.A.D. 'A'",
+        "base": {
+          "pts": 13,
+          "pj": 7,
+          "g": 4,
+          "e": 1,
+          "p": 2,
+          "gf": 23,
+          "gc": 5
+        }
+      },
+      {
+        "nombre": "C.D. Acero",
+        "base": {
+          "pts": 13,
+          "pj": 7,
+          "g": 4,
+          "e": 1,
+          "p": 2,
+          "gf": 22,
+          "gc": 7
+        }
+      },
+      {
+        "nombre": "C.F. Joventut Almassora 'A'",
+        "base": {
+          "pts": 10,
+          "pj": 6,
+          "g": 3,
+          "e": 1,
+          "p": 2,
+          "gf": 16,
+          "gc": 9
+        }
+      },
+      {
+        "nombre": "Andiamo Vila-Real C.F.",
+        "base": {
+          "pts": 9,
+          "pj": 7,
+          "g": 2,
+          "e": 3,
+          "p": 2,
+          "gf": 20,
+          "gc": 13
+        }
+      },
+      {
+        "nombre": "C.D. Benicásim",
+        "base": {
+          "pts": 6,
+          "pj": 6,
+          "g": 2,
+          "e": 0,
+          "p": 4,
+          "gf": 13,
+          "gc": 18
+        }
+      },
+      {
+        "nombre": "Sporttime Femení Vila-real C.F.",
+        "base": {
+          "pts": 6,
+          "pj": 6,
+          "g": 2,
+          "e": 0,
+          "p": 4,
+          "gf": 4,
+          "gc": 23
+        }
+      },
+      {
+        "nombre": "C.F. Benicarló B.F. 'A'",
+        "base": {
+          "pts": 6,
+          "pj": 7,
+          "g": 2,
+          "e": 0,
+          "p": 5,
+          "gf": 5,
+          "gc": 28
+        }
+      },
+      {
+        "nombre": "C.F. At. Gilet",
+        "base": {
+          "pts": 3,
+          "pj": 6,
+          "g": 1,
+          "e": 0,
+          "p": 5,
+          "gf": 2,
+          "gc": 21
+        }
+      },
+      {
+        "nombre": "Rafelbunyol C.F. 'A'",
+        "base": {
+          "pts": 3,
+          "pj": 6,
+          "g": 1,
+          "e": 0,
+          "p": 5,
+          "gf": 9,
+          "gc": 27
+        }
+      },
+      {
+        "nombre": "C.F. Racing de Castellón 'A'",
+        "base": {
+          "pts": 0,
+          "pj": 7,
+          "g": 0,
+          "e": 0,
+          "p": 7,
+          "gf": 2,
+          "gc": 59
+        }
+      }
+    ]
+  },
+  {
+    "id": "cadete",
+    "nombre": "Cadete",
+    "equipoId": "cadete-mqlckzr3",
+    "orden": 3,
+    "competicion": "Segona Cadet Caixa Popular Valenta - Grup - 1",
+    "temporada": "2026-2027",
+    "baseJornada": 7,
+    "baseFecha": "2026-11-29",
+    "equipos": [
+      {
+        "nombre": "C.F. At. Gilet",
+        "base": {
+          "pts": 19,
+          "pj": 7,
+          "g": 6,
+          "e": 1,
+          "p": 0,
+          "gf": 29,
+          "gc": 4
+        }
+      },
+      {
+        "nombre": "C.D. Burriana F.B. 'A'",
+        "base": {
+          "pts": 18,
+          "pj": 6,
+          "g": 6,
+          "e": 0,
+          "p": 0,
+          "gf": 23,
+          "gc": 3
+        }
+      },
+      {
+        "nombre": "C.F. Faura 'A'",
+        "base": {
+          "pts": 15,
+          "pj": 6,
+          "g": 5,
+          "e": 0,
+          "p": 1,
+          "gf": 22,
+          "gc": 4
+        }
+      },
+      {
+        "nombre": "C.D. Segorbe",
+        "base": {
+          "pts": 13,
+          "pj": 7,
+          "g": 4,
+          "e": 1,
+          "p": 2,
+          "gf": 20,
+          "gc": 11
+        }
+      },
+      {
+        "nombre": "C.D. Almazora",
+        "base": {
+          "pts": 12,
+          "pj": 6,
+          "g": 4,
+          "e": 0,
+          "p": 2,
+          "gf": 17,
+          "gc": 9
+        }
+      },
+      {
+        "nombre": "Sporttime Femení Vila-real C.F. 'B'",
+        "base": {
+          "pts": 11,
+          "pj": 7,
+          "g": 3,
+          "e": 2,
+          "p": 2,
+          "gf": 12,
+          "gc": 9
+        }
+      },
+      {
+        "nombre": "C.D. Castellón S.A.D. 'B'",
+        "base": {
+          "pts": 10,
+          "pj": 6,
+          "g": 3,
+          "e": 1,
+          "p": 2,
+          "gf": 24,
+          "gc": 9
+        }
+      },
+      {
+        "nombre": "C.D. Benicásim 'B'",
+        "base": {
+          "pts": 9,
+          "pj": 6,
+          "g": 3,
+          "e": 0,
+          "p": 3,
+          "gf": 8,
+          "gc": 14
+        }
+      },
+      {
+        "nombre": "Alqueries C.F.",
+        "base": {
+          "pts": 9,
+          "pj": 6,
+          "g": 3,
+          "e": 0,
+          "p": 3,
+          "gf": 22,
+          "gc": 14
+        }
+      },
+      {
+        "nombre": "C.D. Onda 'A'",
+        "base": {
+          "pts": 8,
+          "pj": 6,
+          "g": 2,
+          "e": 2,
+          "p": 2,
+          "gf": 14,
+          "gc": 11
+        }
+      },
+      {
+        "nombre": "C.D. San Lorenzo de Castellón 'B'",
+        "base": {
+          "pts": 6,
+          "pj": 7,
+          "g": 2,
+          "e": 0,
+          "p": 5,
+          "gf": 7,
+          "gc": 14
+        }
+      },
+      {
+        "nombre": "A.C.D. Benicense",
+        "base": {
+          "pts": 3,
+          "pj": 6,
+          "g": 1,
+          "e": 0,
+          "p": 5,
+          "gf": 2,
+          "gc": 29
+        }
+      },
+      {
+        "nombre": "Moncofa F.C.",
+        "base": {
+          "pts": 3,
+          "pj": 7,
+          "g": 1,
+          "e": 0,
+          "p": 6,
+          "gf": 3,
+          "gc": 36
+        }
+      },
+      {
+        "nombre": "Andiamo Vila-Real C.F.",
+        "base": {
+          "pts": 2,
+          "pj": 7,
+          "g": 0,
+          "e": 2,
+          "p": 5,
+          "gf": 9,
+          "gc": 27
+        }
+      },
+      {
+        "nombre": "U.D. Sant Mateu",
+        "base": {
+          "pts": 1,
+          "pj": 6,
+          "g": 0,
+          "e": 1,
+          "p": 5,
+          "gf": 3,
+          "gc": 21
+        }
+      }
+    ]
+  },
+  {
+    "id": "infantil",
+    "nombre": "Infantil",
+    "equipoId": "infantil-mqlcd0pf",
+    "orden": 4,
+    "competicion": "Segona Infantil Caixa Popular Valenta - Grup - 1",
+    "temporada": "2026-2027",
+    "baseJornada": 7,
+    "baseFecha": "2026-11-29",
+    "equipos": [
+      {
+        "nombre": "C.D. San Lorenzo de Castellón 'B'",
+        "base": {
+          "pts": 18,
+          "pj": 6,
+          "g": 6,
+          "e": 0,
+          "p": 0,
+          "gf": 37,
+          "gc": 4
+        }
+      },
+      {
+        "nombre": "C.F. Benicarló B.F. 'B'",
+        "base": {
+          "pts": 15,
+          "pj": 7,
+          "g": 5,
+          "e": 0,
+          "p": 2,
+          "gf": 18,
+          "gc": 6
+        }
+      },
+      {
+        "nombre": "C.D. Castellón 'B'",
+        "base": {
+          "pts": 14,
+          "pj": 6,
+          "g": 4,
+          "e": 2,
+          "p": 0,
+          "gf": 14,
+          "gc": 2
+        }
+      },
+      {
+        "nombre": "Sporttime Femení Vila-real C.F. 'A'",
+        "base": {
+          "pts": 14,
+          "pj": 6,
+          "g": 4,
+          "e": 2,
+          "p": 0,
+          "gf": 22,
+          "gc": 4
+        }
+      },
+      {
+        "nombre": "C.F. Nules",
+        "base": {
+          "pts": 10,
+          "pj": 6,
+          "g": 3,
+          "e": 1,
+          "p": 2,
+          "gf": 23,
+          "gc": 10
+        }
+      },
+      {
+        "nombre": "C.D. Almazora 'A'",
+        "base": {
+          "pts": 10,
+          "pj": 7,
+          "g": 3,
+          "e": 1,
+          "p": 3,
+          "gf": 20,
+          "gc": 15
+        }
+      },
+      {
+        "nombre": "Andiamo Vila-Real C.F. 'A'",
+        "base": {
+          "pts": 10,
+          "pj": 7,
+          "g": 3,
+          "e": 1,
+          "p": 3,
+          "gf": 25,
+          "gc": 20
+        }
+      },
+      {
+        "nombre": "Alqueries C.F.",
+        "base": {
+          "pts": 9,
+          "pj": 6,
+          "g": 3,
+          "e": 0,
+          "p": 3,
+          "gf": 13,
+          "gc": 7
+        }
+      },
+      {
+        "nombre": "C.F. Racing de Castellón 'A'",
+        "base": {
+          "pts": 8,
+          "pj": 6,
+          "g": 2,
+          "e": 2,
+          "p": 2,
+          "gf": 21,
+          "gc": 9
+        }
+      },
+      {
+        "nombre": "C.D. Burriana F.B.",
+        "base": {
+          "pts": 7,
+          "pj": 7,
+          "g": 2,
+          "e": 1,
+          "p": 4,
+          "gf": 14,
+          "gc": 18
+        }
+      },
+      {
+        "nombre": "C.E. Vila d'Onda 'A'",
+        "base": {
+          "pts": 3,
+          "pj": 7,
+          "g": 1,
+          "e": 0,
+          "p": 6,
+          "gf": 7,
+          "gc": 32
+        }
+      },
+      {
+        "nombre": "Moncofa F.C.",
+        "base": {
+          "pts": 0,
+          "pj": 5,
+          "g": 0,
+          "e": 0,
+          "p": 5,
+          "gf": 1,
+          "gc": 43
+        }
+      },
+      {
+        "nombre": "A.C.D. Benicense",
+        "base": {
+          "pts": 0,
+          "pj": 6,
+          "g": 0,
+          "e": 0,
+          "p": 6,
+          "gf": 2,
+          "gc": 47
+        }
+      }
+    ]
+  },
+  {
+    "id": "alevin",
+    "nombre": "Alevín",
+    "equipoId": "alevin-mqlc23qy",
+    "orden": 5,
+    "competicion": "Lliga Alevín Caixa Popular Valenta - Grup - 1",
+    "temporada": "2026-2027",
+    "baseJornada": 7,
+    "baseFecha": "2026-11-29",
+    "equipos": [
+      {
+        "nombre": "C.D. Castellón 'A'",
+        "base": {
+          "pts": 19,
+          "pj": 7,
+          "g": 6,
+          "e": 1,
+          "p": 0,
+          "gf": 76,
+          "gc": 5
+        }
+      },
+      {
+        "nombre": "Villarreal C.F. S.A.D. 'G'",
+        "base": {
+          "pts": 18,
+          "pj": 7,
+          "g": 6,
+          "e": 0,
+          "p": 1,
+          "gf": 51,
+          "gc": 11
+        }
+      },
+      {
+        "nombre": "C.F. Benicarló B.F. 'A'",
+        "base": {
+          "pts": 18,
+          "pj": 7,
+          "g": 6,
+          "e": 0,
+          "p": 1,
+          "gf": 62,
+          "gc": 5
+        }
+      },
+      {
+        "nombre": "C.D. Burriana F.B.",
+        "base": {
+          "pts": 15,
+          "pj": 7,
+          "g": 5,
+          "e": 0,
+          "p": 2,
+          "gf": 33,
+          "gc": 16
+        }
+      },
+      {
+        "nombre": "C.F. San Pedro 'A'",
+        "base": {
+          "pts": 13,
+          "pj": 7,
+          "g": 4,
+          "e": 1,
+          "p": 2,
+          "gf": 30,
+          "gc": 16
+        }
+      },
+      {
+        "nombre": "C.D. Onda 'A'",
+        "base": {
+          "pts": 9,
+          "pj": 7,
+          "g": 3,
+          "e": 0,
+          "p": 4,
+          "gf": 20,
+          "gc": 23
+        }
+      },
+      {
+        "nombre": "C.E. Vila d'Onda 'A'",
+        "base": {
+          "pts": 8,
+          "pj": 7,
+          "g": 2,
+          "e": 2,
+          "p": 3,
+          "gf": 21,
+          "gc": 43
+        }
+      },
+      {
+        "nombre": "C.D. Benicásim 'A'",
+        "base": {
+          "pts": 7,
+          "pj": 7,
+          "g": 2,
+          "e": 1,
+          "p": 4,
+          "gf": 19,
+          "gc": 33
+        }
+      },
+      {
+        "nombre": "Andiamo Vila-Real C.F.",
+        "base": {
+          "pts": 6,
+          "pj": 7,
+          "g": 2,
+          "e": 0,
+          "p": 5,
+          "gf": 13,
+          "gc": 52
+        }
+      },
+      {
+        "nombre": "C.D. San Lorenzo de Castellón 'A'",
+        "base": {
+          "pts": 4,
+          "pj": 7,
+          "g": 1,
+          "e": 1,
+          "p": 5,
+          "gf": 11,
+          "gc": 50
+        }
+      },
+      {
+        "nombre": "C.F. Benicarló B.F. 'B'",
+        "base": {
+          "pts": 3,
+          "pj": 7,
+          "g": 1,
+          "e": 0,
+          "p": 6,
+          "gf": 9,
+          "gc": 52
+        }
+      },
+      {
+        "nombre": "Sporttime Femení Vila-real C.F. 'B'",
+        "base": {
+          "pts": 3,
+          "pj": 7,
+          "g": 1,
+          "e": 0,
+          "p": 6,
+          "gf": 5,
+          "gc": 44
+        }
+      }
+    ]
+  }
+]
