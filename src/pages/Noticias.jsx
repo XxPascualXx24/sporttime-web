@@ -30,9 +30,10 @@ const imgStyle = (photo) => photo
   : undefined
 
 export default function Noticias() {
-  const { publicadas: published } = useNoticias()
+  const { noticias } = useNoticias()
   const [query, setQuery] = useState('')
 
+  const published = noticias.filter(n => n.status === 'published')
   const filtered = published.filter(n =>
     n.title.toLowerCase().includes(query.toLowerCase()) ||
     n.content.toLowerCase().includes(query.toLowerCase())

@@ -13,13 +13,11 @@ const imgStyle = (photo) => photo
 
 export default function NoticiaDetalle() {
   const { id } = useParams()
-  const { publicadas, loading, redes } = useNoticias()
+  const { noticias } = useNoticias()
 
-  const noticia = publicadas.find(n => n.id === id)
+  const noticia = noticias.find(n => n.id === id && n.status === 'published')
 
   if (!noticia) {
-    // social posts arrive a moment after the page loads: don't flash "not found"
-    if (loading || redes.cargando) return <main className={styles.page} />
     return (
       <main className={styles.page}>
         <div className="container">
@@ -31,8 +29,9 @@ export default function NoticiaDetalle() {
     )
   }
 
-  const otras = publicadas.filter(n => n.id !== noticia.id).slice(0, 3)
-  const red = noticia.fuente === 'instagram' ? 'Instagram' : noticia.fuente === 'facebook' ? 'Facebook' : null
+  const otras = noticias
+    .filter(n => n.id !== noticia.id && n.status === 'published')
+    .slice(0, 3)
 
   return (
     <main className={styles.page}>
@@ -46,29 +45,14 @@ export default function NoticiaDetalle() {
 
         <h1 className={styles.title}>{noticia.title}</h1>
 
-        {red ? (
-          // Instagram photos are square or portrait: show them whole instead of cropping to a banner
-          noticia.image && (
-            <a href={noticia.link} target="_blank" rel="noopener noreferrer" className={styles.socialImgWrap}>
-              <img src={noticia.image} alt="" className={styles.socialImg} />
-              {noticia.esVideo && <span className={styles.play} aria-hidden="true">▶</span>}
-            </a>
-          )
-        ) : (
-          <div className={styles.heroImgWrap}>
-            <div className={styles.heroImg} style={imgStyle(noticia.image)} />
-          </div>
-        )}
+        <div className={styles.heroImgWrap}>
+          <div className={styles.heroImg} style={imgStyle(noticia.image)} />
+        </div>
 
         <div className={styles.body}>
-          {(noticia.content ?? '').split('\n').filter(p => p.trim()).map((p, i) => (
+          {noticia.content.split('\n').filter(p => p.trim()).map((p, i) => (
             <p key={i}>{p}</p>
           ))}
-          {red && noticia.link && (
-            <a href={noticia.link} target="_blank" rel="noopener noreferrer" className={styles.verOriginal}>
-              Ver en {red} ↗
-            </a>
-          )}
         </div>
 
         {otras.length > 0 && (
