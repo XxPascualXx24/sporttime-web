@@ -80,6 +80,45 @@ async function graph(path, token) {
   return json
 }
 
+// ── Instagram directly (Instagram API with Instagram Login), no Facebook Page needed ──
+// Its tokens last 60 days and can be renewed for another 60 at any time after the
+// first day. Renewing keeps the same token string, so renewing it about once a
+// day while the site gets visits keeps it alive without storing anything.
+const IG = 'https://graph.instagram.com'
+let renovado = { token: null, cuando: 0, caduca: null }
+
+async function instagramGet(url) {
+  const res = await fetch(url)
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok || json.error) throw new Error(json.error?.message ?? `HTTP ${res.status}`)
+  return json
+}
+
+async function renovar(token) {
+  if (renovado.token === token && Date.now() - renovado.cuando < 12 * 3600e3) return renovado
+  try {
+    const r = await instagramGet(`${IG}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`)
+    renovado = {
+      token,
+      usar: r.access_token ?? token,
+      cuando: Date.now(),
+      caduca: r.expires_in ? new Date(Date.now() + r.expires_in * 1000).toISOString() : null,
+    }
+  } catch {
+    // e.g. a token less than a day old can't be renewed yet: just use it
+    renovado = { token, usar: token, cuando: Date.now(), caduca: null }
+  }
+  return renovado
+}
+
+export async function leerInstagram(token) {
+  const { usar, caduca } = await renovar(token)
+  const yo = await instagramGet(`${IG}/v23.0/me?fields=user_id,username&access_token=${encodeURIComponent(usar)}`)
+  const r = await instagramGet(`${IG}/v23.0/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=${LIMITE}&access_token=${encodeURIComponent(usar)}`)
+  const posts = (r.data ?? []).map(deInstagram).sort((a, b) => b.publicado.localeCompare(a.publicado))
+  return { pagina: `@${yo.username}`, posts, errores: [], caduca }
+}
+
 // token: a Facebook Page access token with pages_read_engagement and instagram_basic
 export async function leerRedes(token) {
   const pagina = await graph('/me?fields=id,name,instagram_business_account', token)

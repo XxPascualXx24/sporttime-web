@@ -38,7 +38,7 @@ export function NoticiasProvider({ children }) {
     let vivo = true
     fetch('/api/redes')
       .then(r => r.json())
-      .then(d => { if (vivo) setRedes({ cargando: false, conectado: !!d.conectado, pagina: d.pagina, posts: d.posts ?? [], errores: d.errores ?? [] }) })
+      .then(d => { if (vivo) setRedes({ cargando: false, conectado: !!d.conectado, pagina: d.pagina, caduca: d.caduca ?? null, posts: d.posts ?? [], errores: d.errores ?? [] }) })
       .catch(() => { if (vivo) setRedes({ cargando: false, conectado: false, posts: [], errores: [] }) })
     const unsub = onSnapshot(doc(db, 'config', 'redes'),
       snap => setOcultas(snap.data()?.ocultas ?? []),

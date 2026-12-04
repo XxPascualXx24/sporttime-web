@@ -76,12 +76,16 @@ function Redes() {
       ) : !redes.conectado ? (
         <div className={styles.aviso}>
           <strong>Instagram y Facebook no están conectados.</strong>{' '}
-          Falta guardar la clave de Meta (<code>META_PAGE_TOKEN</code>) en Vercel, o ha dejado de valer
-          (por ejemplo, si se cambió la contraseña de Facebook). Hay que repetir los pasos 5 a 8 de la guía.
+          Falta guardar la clave de Instagram (<code>INSTAGRAM_TOKEN</code>) en Vercel, o ha dejado de valer
+          (por ejemplo, si se cambió la contraseña de Instagram). Hay que sacar una clave nueva y guardarla en Vercel.
           {redes.errores.map(e => <span key={e} className={styles.errorLine}>{e}</span>)}
         </div>
       ) : (
         <>
+          <p className={styles.sub}>
+            Conectado a <strong>{redes.pagina}</strong>
+            {redes.caduca && <> · la conexión se renueva sola mientras la web tenga visitas (ahora vale hasta el {new Date(redes.caduca).toLocaleDateString('es-ES')})</>}
+          </p>
           {redes.errores.map(e => <p key={e} className={styles.aviso}>{e}</p>)}
           <div className={styles.table}>
             {redes.posts.length === 0 && <p className={styles.empty}>Todavía no hay publicaciones.</p>}
