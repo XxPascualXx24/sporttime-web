@@ -43,7 +43,9 @@ function compressImage(file) {
         canvas.width  = width
         canvas.height = height
         canvas.getContext('2d').drawImage(img, 0, 0, width, height)
-        canvas.toBlob(blob => resolve(blob ?? file), 'image/jpeg', QUALITY)
+        // JPEG has no transparency (a PNG logo would get a black background): keep it with WebP
+        const tipo = /png|webp|gif|svg/.test(file.type) ? 'image/webp' : 'image/jpeg'
+        canvas.toBlob(blob => resolve(blob ?? file), tipo, QUALITY)
       } catch {
         resolve(file)
       }

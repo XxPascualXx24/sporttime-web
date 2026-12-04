@@ -3,7 +3,6 @@ import { useEquipos } from '../context/EquiposContext'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { statsPorJugadora } from '../utils/competicion'
 import styles from './EquipoDetalle.module.css'
-
 const sublinks = [
   { label: 'estadísticas',        href: '#' },
   { label: 'calendario completo', href: '#' },
@@ -105,6 +104,20 @@ export default function EquipoDetalle() {
             <a key={l.label} href={l.href} className={styles.sublink}>{l.label}</a>
           ))}
         </nav>
+
+        {equipo.patrocinadores?.length > 0 && (
+          <section className={styles.sponsors} aria-label="Patrocinadores del equipo">
+            <p className={styles.sponsorsLabel}>Patrocinadores del equipo</p>
+            <div className={styles.sponsorsRow}>
+              {equipo.patrocinadores.map((p, i) => {
+                const logo = <img src={p.logo} alt={p.nombre} className={styles.sponsorImg} loading="lazy" />
+                return p.link
+                  ? <a key={i} href={p.link} target="_blank" rel="noopener noreferrer" className={styles.sponsor} title={p.nombre}>{logo}</a>
+                  : <div key={i} className={styles.sponsor} title={p.nombre}>{logo}</div>
+              })}
+            </div>
+          </section>
+        )}
 
         {players.length === 0 ? (
           <p className={styles.empty}>Plantilla en construcción.</p>

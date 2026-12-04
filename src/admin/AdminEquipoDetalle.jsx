@@ -4,6 +4,7 @@ import { doc, collection } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useEquipos } from '../context/EquiposContext'
 import ImageUpload from './ImageUpload'
+import PatrocinadoresEquipo from './PatrocinadoresEquipo'
 import styles from './AdminEquipoDetalle.module.css'
 
 const POSITIONS = ['Portera', 'Defensa', 'Centrocampista', 'Delantera', 'Entrenadora']
@@ -302,6 +303,8 @@ export default function AdminEquipoDetalle() {
       ) : (
         <button className={styles.addBtn} onClick={() => setShowForm(true)}>+ Añadir jugadora</button>
       )}
+
+      <PatrocinadoresEquipo equipo={equipo} updateEquipo={updateEquipo} />
     </div>
   )
 }
