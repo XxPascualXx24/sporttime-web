@@ -62,7 +62,16 @@ export default function Footer() {
 
           <div className={styles.col}>
             <h5>Contacto</h5>
-            <p>Camp Municipal de Futbol<br />Vila-real, Castellón</p>
+            <p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Ciutat+Esportiva+Municipal+Pau+Francisco+Torres+Vila-real"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ciutat Esportiva Municipal (CEM) Pau Francisco Torres<br />
+                Av. Alemanya, 48 · 12540 Vila-real (Castellón)
+              </a>
+            </p>
             <p style={{ marginTop: 10 }}>605 858 438</p>
             <p>sporttimefemeni@gmail.com</p>
           </div>

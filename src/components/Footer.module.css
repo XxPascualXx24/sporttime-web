@@ -64,6 +64,8 @@
   font-size: 13px;
   line-height: 1.6;
 }
+.col p a { color: inherit; text-decoration: none; transition: color 0.15s; }
+.col p a:hover { color: #fff; }
 
 .contactLink {
   color: var(--pink);

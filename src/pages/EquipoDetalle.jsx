@@ -4,10 +4,8 @@ import { useCompeticiones } from '../context/CompeticionesContext'
 import { statsPorJugadora } from '../utils/competicion'
 import styles from './EquipoDetalle.module.css'
 const sublinks = [
-  { label: 'estadísticas',        href: '#' },
-  { label: 'calendario completo', href: '#' },
-  { label: 'noticias',            href: '#' },
-  { label: 'fotogalería',         href: '#' },
+  { label: 'calendario completo', to: '/calendario' },
+  { label: 'clasificación',       to: '/clasificacion' },
 ]
 
 const POSITION_ORDER = ['Portera', 'Defensa', 'Centrocampista', 'Delantera', 'Entrenadora']
@@ -101,7 +99,7 @@ export default function EquipoDetalle() {
 
         <nav className={styles.subnav}>
           {sublinks.map(l => (
-            <a key={l.label} href={l.href} className={styles.sublink}>{l.label}</a>
+            <Link key={l.label} to={l.to} className={styles.sublink}>{l.label}</Link>
           ))}
         </nav>
 
