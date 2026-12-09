@@ -19,7 +19,7 @@ const POSITION_LABEL = {
 
 export default function EquipoDetalle() {
   const { id } = useParams()
-  const { equipos, jugadoras } = useEquipos()
+  const { equipos, jugadoras, loading } = useEquipos()
 
   const equipo  = equipos.find(e => e.id === id)
   const players = jugadoras[id] ?? []
@@ -27,6 +27,8 @@ export default function EquipoDetalle() {
   const stats = statsPorJugadora(partidos)
 
   if (!equipo) {
+    // still loading: don't flash "not found"
+    if (loading || equipos.length === 0) return <main className={styles.page} />
     return (
       <main className={styles.page}>
         <div className="container">
