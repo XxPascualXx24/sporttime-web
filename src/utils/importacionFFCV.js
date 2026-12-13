@@ -1,23 +1,43 @@
 // Turns a parsed FFCV PDF (see pdfFFCV.js) into the changes to apply to a league.
 // Nothing here writes: the admin previews the plan and confirms it.
 
-const clave = (s = '') => s
+// Letters and digits only: the FFCV writes the same team as "Vinaròs C.F" in one
+// PDF and "Vinaròs C.F." in another, or splits a long name over two lines.
+export const clave = (s = '') => s
   .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/\s+/g, ' ').trim()
+  .toLowerCase().replace(/[^a-z0-9]/g, '')
+
+// Drops the group letter at the end: "C.D. Onda 'A'" -> "C.D. Onda"
+const sinGrupo = (s = '') => s.replace(/\s*['’‘`´]\s*[A-Za-z]\s*['’‘`´]\s*$/, '')
 
 export function ligaDelPdf(ligas, pdf) {
   return ligas.find(l => clave(l.competicion) === clave(pdf.competicion)) ?? null
+}
+
+// The league's name for a team written as `nombre` in a PDF, or null if unknown.
+// liga.alias holds the answers the admin gave for names that didn't match.
+export function resolverEquipo(liga, nombre) {
+  const k = clave(nombre)
+  const alias = Object.entries(liga.alias ?? {}).find(([pdf]) => clave(pdf) === k)
+  if (alias) return alias[1]
+
+  const equipos = (liga.equipos ?? []).map(e => e.nombre)
+  const igual = equipos.find(n => clave(n) === k)
+  if (igual) return igual
+
+  // Same club without/with a different group letter, only if there's no doubt which one
+  const kg = clave(sinGrupo(nombre))
+  const mismos = equipos.filter(n => clave(sinGrupo(n)) === kg)
+  return mismos.length === 1 ? mismos[0] : null
 }
 
 // Matches of a jornada: create the new ones, update date/time/venue/result of the
 // existing ones. Squad, scorers and goalkeeper entered by hand are never touched,
 // and a result already entered is not cleared by a PDF that doesn't have it yet.
 export function planPartidos(liga, existentes, pdf) {
-  const canon = new Map((liga.equipos ?? []).map(e => [clave(e.nombre), e.nombre]))
-
   return pdf.partidos.map(fila => {
-    const local = canon.get(clave(fila.local))
-    const visitante = canon.get(clave(fila.visitante))
+    const local = resolverEquipo(liga, fila.local)
+    const visitante = resolverEquipo(liga, fila.visitante)
     if (!local || !visitante) {
       return { estado: 'desconocido', fila, desconocidos: [!local && fila.local, !visitante && fila.visitante].filter(Boolean) }
     }
@@ -51,10 +71,13 @@ export function planPartidos(liga, existentes, pdf) {
 // Standings: replaces the starting table. Teams that disappear but still appear in
 // registered matches are flagged, because those matches would stop counting.
 export function planClasificacion(liga, existentes, pdf) {
-  const nuevos = new Set(pdf.equipos.map(e => e.nombre))
+  // Keep the names the league already uses when they only differ in punctuation,
+  // so the registered matches keep counting
+  const equipos = pdf.equipos.map(e => ({ ...e, nombre: resolverEquipo(liga, e.nombre) ?? e.nombre }))
+  const nuevos = new Set(equipos.map(e => e.nombre))
   const enUso = new Set(existentes.filter(p => p.ligaId === liga.id).flatMap(p => [p.local, p.visitante]))
   return {
-    cambios: { equipos: pdf.equipos, baseJornada: pdf.jornada },
+    cambios: { equipos, baseJornada: pdf.jornada },
     desaparecen: (liga.equipos ?? []).map(e => e.nombre).filter(n => !nuevos.has(n) && enUso.has(n)),
   }
 }

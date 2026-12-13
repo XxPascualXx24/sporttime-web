@@ -120,14 +120,25 @@ const ESTADOS = {
 
 function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) {
   const inputRef = useRef()
-  const [estado, setEstado] = useState(null) // { leyendo } | { error } | { pdf, liga, plan } | { hecho }
+  const [estado, setEstado] = useState(null) // { leyendo } | { error } | { pdf, liga } | { hecho }
   const [guardando, setGuardando] = useState(false)
+  // answers for team names in the PDF that don't match the league: { 'name in PDF': 'league name' }
+  const [respuestas, setRespuestas] = useState({})
+
+  const ligaConAlias = estado?.liga && { ...estado.liga, alias: { ...estado.liga.alias, ...respuestas } }
+  const plan = !estado?.pdf ? null
+    : estado.pdf.tipo === 'partidos' ? planPartidos(ligaConAlias, partidos, estado.pdf)
+    : planClasificacion(ligaConAlias, partidos, estado.pdf)
+  const desconocidos = estado?.pdf?.tipo === 'partidos'
+    ? [...new Set(plan.filter(f => f.estado === 'desconocido').flatMap(f => f.desconocidos))]
+    : []
 
   const elegir = async (e) => {
     const file = e.target.files[0]
     e.target.value = ''
     if (!file) return
     setEstado({ leyendo: file.name })
+    setRespuestas({})
     try {
       const pdf = await leerPdfFFCV(file)
       const liga = ligaDelPdf(ligas, pdf)
@@ -135,18 +146,19 @@ function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) 
         setEstado({ error: `Este PDF es de «${pdf.competicion}», que no coincide con ninguna de las ligas cargadas.` })
         return
       }
-      const plan = pdf.tipo === 'partidos' ? planPartidos(liga, partidos, pdf) : planClasificacion(liga, partidos, pdf)
       onLiga(liga.id, pdf.tipo, pdf.jornada)
-      setEstado({ pdf, liga, plan })
+      setEstado({ pdf, liga })
     } catch (err) {
       setEstado({ error: err.message || 'No se ha podido leer el PDF.' })
     }
   }
 
   const confirmar = async () => {
-    const { pdf, liga, plan } = estado
+    const { pdf, liga } = estado
     setGuardando(true)
     try {
+      // remember the answers, so the next PDFs of this league match on their own
+      if (Object.keys(respuestas).length) await updateLiga(liga.id, { alias: ligaConAlias.alias })
       if (pdf.tipo === 'partidos') {
         const crear = plan.filter(f => f.estado === 'nuevo').map(f => f.partido)
         const actualizar = plan.filter(f => f.estado === 'actualizar').map(({ id, cambios }) => ({ id, cambios }))
@@ -163,7 +175,8 @@ function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) 
     }
   }
 
-  const { pdf, liga, plan } = estado ?? {}
+  const { pdf, liga } = estado ?? {}
+  const NUEVO = '__tal_cual__' // answer: keep the PDF's name (a team that isn't in the standings)
 
   return (
     <div className={styles.importBox}>
@@ -193,6 +206,28 @@ function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) 
                 .join(' · ')}
             </span>
           </p>
+
+          {desconocidos.length > 0 && (
+            <div className={styles.aviso}>
+              <p className={styles.blockTitle}>Hay {desconocidos.length === 1 ? 'un equipo' : `${desconocidos.length} equipos`} con un nombre distinto al de la clasificación</p>
+              <p className={styles.muted}>Di qué equipo es. Se recordará para los próximos PDF de esta liga.</p>
+              {desconocidos.map(n => (
+                <label key={n} className={styles.aliasRow}>
+                  <span>«{n}» es…</span>
+                  <select
+                    className={styles.input}
+                    value=""
+                    onChange={e => setRespuestas(r => ({ ...r, [n]: e.target.value === NUEVO ? n : e.target.value }))}
+                  >
+                    <option value="">Elige un equipo…</option>
+                    {(liga.equipos ?? []).map(e => <option key={e.nombre} value={e.nombre}>{nombreVisible(e.nombre)}</option>)}
+                    <option value={NUEVO}>Un equipo que no sale en la clasificación (p. ej. se retiró): importar con este nombre</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+
           {plan.map((f, i) => (
             <div key={i} className={styles.importRow}>
               <span className={styles[ESTADOS[f.estado].clase]}>{ESTADOS[f.estado].texto}</span>
@@ -203,7 +238,7 @@ function ImportarPdf({ ligas, partidos, onLiga, importarPartidos, updateLiga }) 
                 {nombreVisible(f.fila.visitante)}
               </span>
               {f.estado === 'desconocido' && (
-                <span className={styles.error}>Equipo que no está en la liga: {f.desconocidos.join(', ')}</span>
+                <span className={styles.error}>Elige arriba qué equipo es: {f.desconocidos.join(', ')}</span>
               )}
             </div>
           ))}
@@ -391,7 +426,7 @@ function PartidoForm({ liga, inicial, onSave, onCancel }) {
   const [tabEquipo, setTabEquipo] = useState(liga.equipoId)
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
-  const equipos = (liga.equipos ?? []).map(e => e.nombre)
+  const equipos = [...new Set([...(liga.equipos ?? []).map(e => e.nombre), inicial.local, inicial.visitante].filter(Boolean))]
   const lado = ladoSporttime(form)
 
   // Players can be called up from any club team (e.g. a cadete playing with the juvenil)

@@ -314,3 +314,16 @@
   .importRow { grid-template-columns: 1fr; gap: 4px; }
   .importList { columns: 1; }
 }
+
+/* team names in a PDF that don't match the league */
+.aviso > .blockTitle { margin: 0 0 2px; }
+.aviso > .muted { margin: 0 0 10px; }
+.aliasRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 13px; font-weight: 600; color: var(--dark);
+  margin-top: 8px;
+}
+@media (max-width: 720px) { .aliasRow { grid-template-columns: 1fr; gap: 4px; } }
