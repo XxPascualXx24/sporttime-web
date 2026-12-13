@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react'
-import { collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore'
+import { collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, deleteField, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
-import { ordenarPartidos } from '../utils/competicion'
+import { ordenarPartidos, esSporttime, claveClub } from '../utils/competicion'
 
 const CompeticionesContext = createContext(null)
 
@@ -26,6 +26,21 @@ export function CompeticionesProvider({ children }) {
       setLoadingPartidos(false)
     }, () => setLoadingPartidos(false))
     return () => { unsubLigas(); unsubPartidos() }
+  }, [])
+
+  // Crests of the clubs in the leagues: config/escudos = { claveClub: url }
+  const [escudos, setEscudos] = useState({})
+  useEffect(() => onSnapshot(doc(db, 'config', 'escudos'),
+    snap => setEscudos(snap.data() ?? {}),
+    () => setEscudos({})), [])
+
+  const escudoDe = useCallback(
+    (nombre) => (esSporttime(nombre) ? '/logo.png' : escudos[claveClub(nombre)] ?? null),
+    [escudos]
+  )
+
+  const setEscudo = useCallback(async (nombre, url) => {
+    await setDoc(doc(db, 'config', 'escudos'), { [claveClub(nombre)]: url ?? deleteField() }, { merge: true })
   }, [])
 
   const importarLigas = useCallback(async (seed) => {
@@ -64,7 +79,8 @@ export function CompeticionesProvider({ children }) {
   const value = useMemo(() => ({
     ligas, partidos, loading: loadingLigas || loadingPartidos,
     importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos,
-  }), [ligas, partidos, loadingLigas, loadingPartidos, importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos])
+    escudoDe, setEscudo,
+  }), [ligas, partidos, loadingLigas, loadingPartidos, importarLigas, updateLiga, addPartido, updatePartido, deletePartido, importarPartidos, escudoDe, setEscudo])
 
   return (
     <CompeticionesContext.Provider value={value}>

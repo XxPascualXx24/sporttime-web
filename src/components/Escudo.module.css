@@ -1,0 +1,16 @@
+/* the crest sits on a white disc, scaled to fit and never cropped */
+.con {
+  background: #fff !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+  overflow: hidden;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  display: block;
+}

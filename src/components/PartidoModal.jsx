@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useEquipos } from '../context/EquiposContext'
 import { esSporttime, nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
 import styles from './PartidoModal.module.css'
+import Escudo from './Escudo'
 
 function TeamLogo({ nombre, size = 60 }) {
   const initials = (nombre || '?')
@@ -12,12 +13,13 @@ function TeamLogo({ nombre, size = 60 }) {
     .join('') || (nombre || '?')[0].toUpperCase()
 
   return (
-    <span
+    <Escudo
+      nombre={nombre}
       className={`${styles.teamLogoFallback} ${esSporttime(nombre) ? styles.teamLogoSporttime : ''}`}
       style={{ width: size, height: size, fontSize: size * 0.32 }}
     >
       {initials}
-    </span>
+    </Escudo>
   )
 }
 

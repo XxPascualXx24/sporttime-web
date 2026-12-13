@@ -1,6 +1,7 @@
 import { useLandingConfig } from '../context/LandingConfigContext'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
+import Escudo from './Escudo'
 import styles from './Calendario.module.css'
 
 // Most relevant match per team: the next one still to be played, otherwise the latest played one.
@@ -41,7 +42,10 @@ export default function Calendario() {
                 <div className={styles.info}>
                   <span className={styles.equipoTag}>{liga.nombre}</span>
                   <p className={styles.teams}>
-                    {nombreVisible(m.local)} <span className={styles.vs}>{jugado(m) ? `${m.golesLocal}-${m.golesVisitante}` : 'vs'}</span> {nombreVisible(m.visitante)}
+                    <Escudo nombre={m.local} className={styles.escudo} />
+                    {nombreVisible(m.local)} <span className={styles.vs}>{jugado(m) ? `${m.golesLocal}-${m.golesVisitante}` : 'vs'}</span>{' '}
+                    <Escudo nombre={m.visitante} className={styles.escudo} />
+                    {nombreVisible(m.visitante)}
                   </p>
                   <p className={styles.meta}>
                     {m.campo || 'Campo por confirmar'}{m.hora && !jugado(m) ? ` · ${m.hora} h` : ''}

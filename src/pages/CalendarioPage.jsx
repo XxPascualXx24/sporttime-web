@@ -3,6 +3,7 @@ import styles from './CalendarioPage.module.css'
 import PartidoModal from '../components/PartidoModal'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
+import Escudo from '../components/Escudo'
 
 export default function CalendarioPage() {
   const { ligas, partidos, loading } = useCompeticiones()
@@ -122,9 +123,9 @@ function MatchCard({ partido: p, featured = false, onOpen }) {
     >
       <div className={styles.matchTeams}>
         <div className={`${styles.team} ${styles.teamHome}`}>
-          <span className={`${styles.teamAvatar} ${featured ? styles.teamAvatarFeatured : ''}`}>
+          <Escudo nombre={p.local} className={`${styles.teamAvatar} ${featured ? styles.teamAvatarFeatured : ''}`}>
             {p.local.charAt(0)}
-          </span>
+          </Escudo>
           <span className={styles.teamName}>{nombreVisible(p.local)}</span>
         </div>
 
@@ -142,9 +143,9 @@ function MatchCard({ partido: p, featured = false, onOpen }) {
         </div>
 
         <div className={`${styles.team} ${styles.teamAway}`}>
-          <span className={`${styles.teamAvatar} ${featured ? styles.teamAvatarFeatured : ''}`}>
+          <Escudo nombre={p.visitante} className={`${styles.teamAvatar} ${featured ? styles.teamAvatarFeatured : ''}`}>
             {p.visitante.charAt(0)}
-          </span>
+          </Escudo>
           <span className={styles.teamName}>{nombreVisible(p.visitante)}</span>
         </div>
       </div>

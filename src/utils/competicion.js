@@ -7,6 +7,15 @@ export function esSporttime(nombre = '') {
   return nombre.toLowerCase().includes('sporttime')
 }
 
+// One key per club, whatever the league: "Andiamo Vila-Real C.F. 'A'" and
+// "Andiamo Vila-real C.F." are the same club, so they share one crest.
+export function claveClub(nombre = '') {
+  return nombre
+    .replace(/\s*['’‘`´]\s*[A-Za-z]\s*['’‘`´]\s*$/, '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
 // The federation tags Sporttime with an 'A'/'B' group suffix in some
 // categories, though the club fields one team per category.
 export function nombreVisible(nombre = '') {

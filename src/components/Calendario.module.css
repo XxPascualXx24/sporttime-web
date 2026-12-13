@@ -100,3 +100,14 @@
 @media (max-width: 900px) {
   .grid { grid-template-columns: 1fr; }
 }
+
+/* small crest before each team name; nothing is drawn until a crest is uploaded */
+.escudo {
+  display: inline-block;
+  width: 20px; height: 20px;
+  margin-right: 5px;
+  vertical-align: -4px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+.escudo:empty { display: none; }

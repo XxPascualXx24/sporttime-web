@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { calcularClasificacion, esSporttime, nombreVisible, jugado } from '../utils/competicion'
+import Escudo from '../components/Escudo'
 import styles from './Clasificacion.module.css'
 
 export default function Clasificacion() {
@@ -84,9 +85,9 @@ export default function Clasificacion() {
                         <span className={styles.posNum}>{row.pos}</span>
                       </td>
                       <td className={styles.tdEquipo}>
-                        <span className={`${styles.avatar} ${es ? styles.avatarSporttime : ''}`}>
+                        <Escudo nombre={row.nombre} className={`${styles.avatar} ${es ? styles.avatarSporttime : ''}`}>
                           {row.nombre.charAt(0)}
-                        </span>
+                        </Escudo>
                         <span className={styles.equipoNombre}>{nombreVisible(row.nombre)}</span>
                       </td>
                       <td className={styles.td}>{row.pj}</td>

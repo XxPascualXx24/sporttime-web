@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react'
 import { useCompeticiones } from '../context/CompeticionesContext'
 import { useEquipos } from '../context/EquiposContext'
-import { esSporttime, nombreVisible, jugado, ladoSporttime, partesFecha } from '../utils/competicion'
+import { esSporttime, nombreVisible, jugado, ladoSporttime, partesFecha, claveClub } from '../utils/competicion'
+import ImageUpload from './ImageUpload'
 import { leerPdfFFCV } from '../utils/pdfFFCV'
 import { ligaDelPdf, planPartidos, planClasificacion } from '../utils/importacionFFCV'
 import seedLigas from '../data/ligas-2026-2027.json'
@@ -90,9 +91,13 @@ export default function AdminCompeticiones() {
         <button className={`${styles.subTab} ${seccion === 'clasificacion' ? styles.subTabActive : ''}`} onClick={() => setSeccion('clasificacion')}>
           Clasificación de partida
         </button>
+        <button className={`${styles.subTab} ${seccion === 'escudos' ? styles.subTabActive : ''}`} onClick={() => setSeccion('escudos')}>
+          Escudos
+        </button>
       </div>
 
-      {seccion === 'partidos'
+      {seccion === 'escudos' ? <Escudos liga={liga} partidos={partidos.filter(p => p.ligaId === liga.id)} />
+        : seccion === 'partidos'
         ? <Partidos
             key={liga.id}
             liga={liga}
@@ -105,6 +110,46 @@ export default function AdminCompeticiones() {
           />
         : <ClasificacionBase key={`${liga.id}:${liga.baseJornada}`} liga={liga} updateLiga={updateLiga} />
       }
+    </div>
+  )
+}
+
+/* ── Escudos de los equipos ─────────────────────────────── */
+
+// One crest per club: uploading it here shows it in every league the club plays in
+function Escudos({ liga, partidos }) {
+  const { escudoDe, setEscudo } = useCompeticiones()
+  // teams in the standings + any imported under another name (e.g. a team that withdrew)
+  const nombres = [...new Set([
+    ...(liga.equipos ?? []).map(e => e.nombre),
+    ...partidos.flatMap(p => [p.local, p.visitante]),
+  ])].filter(n => !esSporttime(n))
+  const porClub = new Map()
+  for (const n of nombres) if (!porClub.has(claveClub(n))) porClub.set(claveClub(n), n)
+  const clubes = [...porClub.values()].sort((a, b) => a.localeCompare(b, 'es'))
+  const conEscudo = clubes.filter(n => escudoDe(n)).length
+
+  return (
+    <div>
+      <p className={styles.hint}>
+        {conEscudo} de {clubes.length} equipos de esta liga tienen escudo. Cada escudo se sube una sola vez:
+        si el club juega en otras categorías, sale también allí. El de Sporttime se pone solo.
+        Mejor en PNG con fondo transparente.
+      </p>
+      <div className={styles.escudosGrid}>
+        {clubes.map(n => (
+          <div key={n} className={styles.escudoCard}>
+            <ImageUpload
+              label={null}
+              value={escudoDe(n)}
+              onChange={url => setEscudo(n, url)}
+              storagePath={`escudos/${claveClub(n)}`}
+              aspect="1/1"
+            />
+            <span className={styles.escudoNombre}>{nombreVisible(n)}</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
