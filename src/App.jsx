@@ -1,3 +1,4 @@
+import MetaPagina from './components/MetaPagina'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './styles/variables.css'
 import { AuthProvider } from './context/AuthContext'
@@ -49,6 +50,7 @@ export default function App() {
           <CompeticionesProvider>
             <BrowserRouter>
               <ScrollToTop />
+              <MetaPagina />
               <Routes>
                 {/* Public site */}
                 <Route path="/" element={<><Header /><Home /><Footer /></>} />
