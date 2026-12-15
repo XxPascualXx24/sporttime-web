@@ -34,8 +34,23 @@ export function resolverEquipo(liga, nombre) {
 // Matches of a jornada: create the new ones, update date/time/venue/result of the
 // existing ones. Squad, scorers and goalkeeper entered by hand are never touched,
 // and a result already entered is not cleared by a PDF that doesn't have it yet.
+// When the home team's name is long the FFCV writes both teams as one piece of text
+// ("Sp. Benimaclet C.F. 'A' Moncofa F.C.") and the visitor column comes out empty:
+// split it where both halves are teams of the league.
+function separarEquipos(liga, fila) {
+  if (fila.visitante) return fila
+  const palabras = fila.local.split(' ')
+  for (let i = 1; i < palabras.length; i++) {
+    const local = palabras.slice(0, i).join(' ')
+    const visitante = palabras.slice(i).join(' ')
+    if (resolverEquipo(liga, local) && resolverEquipo(liga, visitante)) return { ...fila, local, visitante }
+  }
+  return fila
+}
+
 export function planPartidos(liga, existentes, pdf) {
-  return pdf.partidos.map(fila => {
+  return pdf.partidos.map(original => {
+    const fila = separarEquipos(liga, original)
     const local = resolverEquipo(liga, fila.local)
     const visitante = resolverEquipo(liga, fila.visitante)
     if (!local || !visitante) {
