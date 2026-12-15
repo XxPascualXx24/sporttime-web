@@ -9,6 +9,7 @@ const navItems = [
   { label: 'Noticias', to: '/admin/noticias',  icon: '📰' },
   { label: 'Historias', to: '/admin/historias', icon: '📖' },
   { label: 'Patrocinadores', to: '/admin/patrocinadores', icon: '🤝' },
+  { label: 'Tienda',        to: '/admin/tienda',         icon: '🛍️' },
   { label: 'Historia',      to: '/admin/historia-page',  icon: '📜' },
   { label: 'Fotos landing', to: '/admin/landing-images',  icon: '🏠' },
 ]

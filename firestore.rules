@@ -19,6 +19,24 @@ service cloud.firestore {
     match /ligas/{id}              { allow read: if true; allow write: if isAdmin(); }
     match /partidos/{id}           { allow read: if true; allow write: if isAdmin(); }
 
+    // Tienda: los productos son públicos; los pedidos los puede hacer cualquiera,
+    // pero solo el admin los ve (llevan nombre y teléfono).
+    match /productos/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /pedidos/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['cliente', 'lineas', 'total', 'codigo', 'estado', 'creadoEn'])
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.lineas is list
+        && request.resource.data.lineas.size() > 0
+        && request.resource.data.lineas.size() <= 40
+        && request.resource.data.total is number
+        && request.resource.data.cliente.nombre is string
+        && request.resource.data.cliente.nombre.size() > 1
+        && request.resource.data.cliente.nombre.size() <= 80
+        && request.resource.data.cliente.telefono is string
+        && request.resource.data.cliente.telefono.size() <= 20;
+    }
+
     // Noticias: los borradores solo los ve el admin, lo publicado es público.
     match /noticias/{id} {
       allow read: if resource.data.status == 'published' || isAdmin();

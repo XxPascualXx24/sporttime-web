@@ -1,0 +1,13 @@
+[
+  { "nombre": "Camiseta de juego", "categoria": "Equipación", "precio": 30, "personalizable": true, "textoPersonalizacion": "Nombre a estampar (incluido)", "descripcion": "Camiseta oficial de partido. El nombre va incluido en el precio.", "tallas": [] },
+  { "nombre": "Short", "categoria": "Equipación", "precio": 10, "descripcion": "Pantalón corto oficial de partido.", "tallas": [] },
+  { "nombre": "Calzas", "categoria": "Equipación", "precio": 7, "descripcion": "Medias oficiales de partido.", "tallas": [] },
+  { "nombre": "Polo", "categoria": "Paseo", "precio": 27, "descripcion": "Polo oficial del club.", "tallas": [{ "talla": "S", "stock": 1 }, { "talla": "L", "stock": 2 }] },
+  { "nombre": "Sudadera", "categoria": "Paseo", "precio": 32, "descripcion": "Sudadera oficial del club.", "tallas": [{ "talla": "3XS", "stock": 1 }, { "talla": "S", "stock": 5 }, { "talla": "M", "stock": 1 }] },
+  { "nombre": "Pantalón bonito", "categoria": "Paseo", "precio": 18, "descripcion": "Pantalón de paseo oficial del club.", "tallas": [] },
+  { "nombre": "Pantalón largo", "categoria": "Paseo", "precio": 25, "descripcion": "Pantalón largo de chándal.", "tallas": [] },
+  { "nombre": "Chaqueta de chándal", "categoria": "Paseo", "precio": 45, "descripcion": "Chaqueta del chándal oficial.", "tallas": [{ "talla": "L", "stock": 1 }] },
+  { "nombre": "Impermeable", "categoria": "Abrigo", "precio": 32, "descripcion": "Impermeable con el escudo bordado (incluido).", "tallas": [{ "talla": "XS", "stock": 1 }] },
+  { "nombre": "Anorak", "categoria": "Abrigo", "precio": 50, "descripcion": "Anorak de invierno del club.", "tallas": [{ "talla": "S", "stock": 1 }, { "talla": "L", "stock": 1 }] },
+  { "nombre": "Mochila", "categoria": "Accesorios", "precio": 28, "personalizable": true, "textoPersonalizacion": "Nombre a estampar (incluido)", "descripcion": "Mochila del club. El nombre va incluido en el precio.", "tallasUnica": true, "tallas": [] }
+]

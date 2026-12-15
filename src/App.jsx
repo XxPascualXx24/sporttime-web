@@ -9,6 +9,7 @@ import { PatrocinadoresProvider } from './context/PatrocinadoresContext'
 import { HistoriaPageProvider } from './context/HistoriaPageContext'
 import { LandingConfigProvider } from './context/LandingConfigContext'
 import { CompeticionesProvider } from './context/CompeticionesContext'
+import { TiendaProvider } from './context/TiendaContext'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -36,6 +37,7 @@ import AdminPatrocinadores from './admin/AdminPatrocinadores'
 import AdminHistoriaPage from './admin/AdminHistoriaPage'
 import AdminLandingImages from './admin/AdminLandingImages'
 import AdminCompeticiones from './admin/AdminCompeticiones'
+import AdminTienda from './admin/AdminTienda'
 import ScrollToTop from './components/ScrollToTop'
 
 export default function App() {
@@ -48,6 +50,7 @@ export default function App() {
           <HistoriaPageProvider>
           <LandingConfigProvider>
           <CompeticionesProvider>
+          <TiendaProvider>
             <BrowserRouter>
               <ScrollToTop />
               <MetaPagina />
@@ -80,9 +83,11 @@ export default function App() {
                   <Route path="historia-page" element={<AdminHistoriaPage />} />
                   <Route path="landing-images" element={<AdminLandingImages />} />
                   <Route path="competiciones" element={<AdminCompeticiones />} />
+                  <Route path="tienda" element={<AdminTienda />} />
                 </Route>
               </Routes>
             </BrowserRouter>
+          </TiendaProvider>
           </CompeticionesProvider>
           </LandingConfigProvider>
           </HistoriaPageProvider>
